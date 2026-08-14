@@ -7,9 +7,15 @@
     " 5"
   ],
   "key": {
-    "0": "minecraft:bone",
-    "2": "minecraft:bone",
-    "5": "minecraft:bone"
+    "0": {
+      "item": "minecraft:bone"
+    },
+    "2": {
+      "item": "minecraft:bone"
+    },
+    "5": {
+      "item": "minecraft:bone"
+    }
   },
   "result": {
     "id": "brewevolution:horn",

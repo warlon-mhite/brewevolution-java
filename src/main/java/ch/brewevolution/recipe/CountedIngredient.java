@@ -14,7 +14,7 @@ import net.minecraft.recipe.Ingredient;
  */
 public record CountedIngredient(Ingredient ingredient, int count) {
 	public static final Codec<CountedIngredient> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Ingredient.CODEC.fieldOf("ingredient").forGetter(CountedIngredient::ingredient),
+			Ingredient.DISALLOW_EMPTY_CODEC.fieldOf("ingredient").forGetter(CountedIngredient::ingredient),
 			Codec.INT.optionalFieldOf("count", 1).forGetter(CountedIngredient::count)
 	).apply(instance, CountedIngredient::new));
 

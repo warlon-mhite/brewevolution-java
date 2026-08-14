@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "brewevolution_pour",
   "ingredients": [
-    "brewevolution:liqueur_bottle",
-    "brewevolution:glass"
+    {
+      "item": "brewevolution:liqueur_bottle"
+    },
+    {
+      "item": "brewevolution:glass"
+    }
   ],
   "result": {
     "id": "brewevolution:liqueur_glass",

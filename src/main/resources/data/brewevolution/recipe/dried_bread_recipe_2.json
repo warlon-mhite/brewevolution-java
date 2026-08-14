@@ -1,7 +1,9 @@
 {
   "type": "minecraft:smoking",
   "group": "driedbread",
-  "ingredient": "minecraft:bread",
+  "ingredient": {
+    "item": "minecraft:bread"
+  },
   "experience": 0.1,
   "cookingtime": 60,
   "result": {

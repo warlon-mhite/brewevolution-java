@@ -1,8 +1,7 @@
 package ch.brewevolution.item;
 
-import net.minecraft.component.type.ConsumableComponent;
-import net.minecraft.component.type.ConsumableComponents;
 import net.minecraft.component.type.FoodComponent;
+import net.minecraft.item.ItemConvertible;
 
 /**
  * Nutrition carried over from the legacy workspace, with two corrections.
@@ -10,6 +9,11 @@ import net.minecraft.component.type.FoodComponent;
  * <p>The old dried bread was configured with saturation modifiers of 3.0 and 3.5 — an order of
  * magnitude above anything in vanilla, which made a slice of stale bread a better meal than a
  * golden carrot. Those two are normalised here; every other value is the original.
+ *
+ * <p>On 1.21.1 the empty vessel is returned by the food component itself
+ * ({@code usingConvertsTo}); 1.21.2 moved that onto {@code Item.Settings.useRemainder}, and
+ * per-drink consume times only became configurable with the consumable component in the same
+ * release, so every drink here takes the default 1.6 seconds.
  */
 public class ModFoodComponents {
 	public static final FoodComponent CHEESE = new FoodComponent.Builder()
@@ -19,26 +23,34 @@ public class ModFoodComponents {
 	public static final FoodComponent DRIED_BREAD_SLICE = new FoodComponent.Builder()
 			.nutrition(1).saturationModifier(0.3f).build();
 
-	public static final FoodComponent BEER = drinkFood(1, 0.2f);
-	public static final FoodComponent KVASS = drinkFood(1, 0.2f);
-	public static final FoodComponent MEAD = drinkFood(1, 0.1f);
-	public static final FoodComponent CIDER = drinkFood(4, 0.3f);
-	public static final FoodComponent CALVADOS = drinkFood(1, 0.1f);
-	public static final FoodComponent SPIRIT = drinkFood(4, 0.3f);
-
-	/** A long pull from a mug or a horn. */
-	public static final ConsumableComponent SIP = drink(1.6f);
-	/** Calvados, sipped rather than knocked back. */
-	public static final ConsumableComponent NIP = drink(0.8f);
-	/** A shot: rum, vodka, liqueur. */
-	public static final ConsumableComponent SHOT = drink(0.4f);
-
-	/** Drinks are always drinkable — you do not need to be hungry to have one. */
-	private static FoodComponent drinkFood(int nutrition, float saturation) {
-		return new FoodComponent.Builder().nutrition(nutrition).saturationModifier(saturation).alwaysEdible().build();
+	public static FoodComponent beer(ItemConvertible empty) {
+		return drink(1, 0.2f, empty);
 	}
 
-	private static ConsumableComponent drink(float seconds) {
-		return ConsumableComponents.drink().consumeSeconds(seconds).build();
+	public static FoodComponent kvass(ItemConvertible empty) {
+		return drink(1, 0.2f, empty);
+	}
+
+	public static FoodComponent mead(ItemConvertible empty) {
+		return drink(1, 0.1f, empty);
+	}
+
+	public static FoodComponent cider(ItemConvertible empty) {
+		return drink(4, 0.3f, empty);
+	}
+
+	public static FoodComponent calvados(ItemConvertible empty) {
+		return drink(1, 0.1f, empty);
+	}
+
+	public static FoodComponent spirit(ItemConvertible empty) {
+		return drink(4, 0.3f, empty);
+	}
+
+	/** Drinks are always drinkable — you do not need to be hungry to have one. */
+	private static FoodComponent drink(int nutrition, float saturation, ItemConvertible empty) {
+		return new FoodComponent.Builder()
+				.nutrition(nutrition).saturationModifier(saturation)
+				.alwaysEdible().usingConvertsTo(empty).build();
 	}
 }

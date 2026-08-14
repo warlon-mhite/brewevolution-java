@@ -5,7 +5,6 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.server.world.ServerWorld;
 
 /**
  * Being drunk. The penalties are re-applied in short bursts rather than granted in one long dose,
@@ -23,7 +22,7 @@ public class IntoxicationEffect extends StatusEffect {
 	}
 
 	@Override
-	public boolean applyUpdateEffect(ServerWorld world, LivingEntity entity, int amplifier) {
+	public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
 		if (amplifier >= 1) {
 			entity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, PENALTY_DURATION, 0, true, false));
 		}

@@ -1,7 +1,6 @@
 package ch.brewevolution.screen;
 
 import ch.brewevolution.Brewevolution;
-import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.entity.player.PlayerInventory;
@@ -46,12 +45,12 @@ public class MachineScreen extends HandledScreen<MachineScreenHandler> {
 		int x = (width - backgroundWidth) / 2;
 		int y = (height - backgroundHeight) / 2;
 
-		context.drawTexture(RenderPipelines.GUI_TEXTURED, background, x, y, 0, 0,
+		context.drawTexture(background, x, y, 0, 0f, 0f,
 				backgroundWidth, backgroundHeight, backgroundWidth, backgroundHeight);
 
 		int progress = handler.getScaledArrowProgress();
 		if (progress > 0) {
-			context.drawTexture(RenderPipelines.GUI_TEXTURED, ARROW, x + ARROW_X, y + ARROW_Y, 0, 0,
+			context.drawTexture(ARROW, x + ARROW_X, y + ARROW_Y, 0, 0f, 0f,
 					progress, 17, MachineScreenHandler.ARROW_WIDTH, 17);
 		}
 
@@ -59,8 +58,8 @@ public class MachineScreen extends HandledScreen<MachineScreenHandler> {
 			int fuel = handler.getScaledFuel();
 			if (fuel > 0) {
 				int height = MachineScreenHandler.FLAME_HEIGHT;
-				context.drawTexture(RenderPipelines.GUI_TEXTURED, FLAME, x + FLAME_X, y + FLAME_Y + (height - fuel),
-						0, height - fuel, 14, fuel, 14, height);
+				context.drawTexture(FLAME, x + FLAME_X, y + FLAME_Y + (height - fuel), 0,
+						0f, (float) (height - fuel), 14, fuel, 14, height);
 			}
 		}
 	}

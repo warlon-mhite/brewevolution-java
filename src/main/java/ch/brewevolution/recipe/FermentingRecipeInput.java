@@ -18,7 +18,7 @@ public record FermentingRecipeInput(MachineType machine, List<ItemStack> solids,
 	}
 
 	@Override
-	public int size() {
+	public int getSize() {
 		return solids.size() + 1;
 	}
 }

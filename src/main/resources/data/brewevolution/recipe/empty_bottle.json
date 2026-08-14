@@ -6,9 +6,15 @@
     "2"
   ],
   "key": {
-    "0": "minecraft:glass_pane",
-    "1": "minecraft:glass",
-    "2": "minecraft:glass"
+    "0": {
+      "item": "minecraft:glass_pane"
+    },
+    "1": {
+      "item": "minecraft:glass"
+    },
+    "2": {
+      "item": "minecraft:glass"
+    }
   },
   "result": {
     "id": "brewevolution:empty_bottle",

@@ -65,15 +65,31 @@ def check_item_definitions(errors):
 
 
 def collect_ids():
-    """Every brewevolution: id the assets claim to define."""
+    """Every brewevolution: id the assets claim to define.
+
+    Item models live in `items/` from 1.21.4 and in `models/item/` before it, so both are read —
+    this script has to work unchanged on the 1.21.1 branch.
+    """
     ids = {p.stem for p in (ASSETS / "items").glob("*.json")}
+    ids |= {p.stem for p in (ASSETS / "models" / "item").glob("*.json")}
     ids |= {p.stem for p in (ASSETS / "blockstates").glob("*.json")}
     return ids
+
+
+def check_paintings(errors):
+    """A painting variant's asset_id names a texture under textures/painting/, not an item."""
+    for path in (DATA / "painting_variant").glob("*.json"):
+        asset = json.loads(path.read_text())["asset_id"]
+        name = asset.split(":", 1)[1]
+        if not (ASSETS / "textures" / "painting" / f"{name}.png").exists():
+            errors.append(f"painting_variant/{path.name}: texture {asset} missing")
 
 
 def check_data_ids(errors):
     known = collect_ids()
     for path in DATA.rglob("*.json"):
+        if path.parent.name == "painting_variant":
+            continue  # handled by check_paintings, whose ids are textures
         text = path.read_text()
         for token in set(part.split('"')[0] for part in text.split(f"{NS}:")[1:]):
             name = token.split("/")[-1].strip()
@@ -104,6 +120,7 @@ def main():
     check_models(errors)
     check_blockstates(errors)
     check_item_definitions(errors)
+    check_paintings(errors)
     check_data_ids(errors)
     check_lang(errors)
 

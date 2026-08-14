@@ -3,7 +3,9 @@
   "machine": "press",
   "inputs": [
     {
-      "ingredient": "minecraft:apple",
+      "ingredient": {
+        "item": "minecraft:apple"
+      },
       "count": 1
     }
   ],

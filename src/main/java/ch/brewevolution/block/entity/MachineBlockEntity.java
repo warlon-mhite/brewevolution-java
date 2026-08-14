@@ -24,10 +24,7 @@ import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
-import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -188,31 +185,25 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 		return new MachineScreenHandler(syncId, playerInventory, this, propertyDelegate);
 	}
 
-	@Override
-	public void onBlockReplaced(BlockPos pos, BlockState oldState) {
-		ItemScatterer.spawn(world, pos, this);
-		super.onBlockReplaced(pos, oldState);
-	}
-
 	// --- persistence -------------------------------------------------------------------------
 
 	@Override
-	protected void writeData(WriteView view) {
-		super.writeData(view);
-		Inventories.writeData(view, inventory);
-		view.putInt("progress", progress);
-		view.putInt("max_progress", maxProgress);
-		view.putInt("fuel", fuel);
+	protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+		super.writeNbt(nbt, registries);
+		Inventories.writeNbt(nbt, inventory, registries);
+		nbt.putInt("progress", progress);
+		nbt.putInt("max_progress", maxProgress);
+		nbt.putInt("fuel", fuel);
 	}
 
 	@Override
-	protected void readData(ReadView view) {
-		Inventories.readData(view, inventory);
-		progress = view.getInt("progress", 0);
-		maxProgress = view.getInt("max_progress", 0);
-		fuel = view.getInt("fuel", 0);
+	protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+		super.readNbt(nbt, registries);
+		Inventories.readNbt(nbt, inventory, registries);
+		progress = nbt.getInt("progress");
+		maxProgress = nbt.getInt("max_progress");
+		fuel = nbt.getInt("fuel");
 		inputsChanged = true;
-		super.readData(view);
 	}
 
 	@Override

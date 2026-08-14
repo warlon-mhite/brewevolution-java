@@ -1,7 +1,9 @@
 {
   "type": "minecraft:smelting",
   "group": "molasses",
-  "ingredient": "minecraft:sugar_cane",
+  "ingredient": {
+    "item": "minecraft:sugar_cane"
+  },
   "experience": 0.2,
   "cookingtime": 200,
   "result": {

@@ -6,9 +6,15 @@
     "23"
   ],
   "key": {
-    "0": "brewevolution:hops",
-    "2": "minecraft:barrel",
-    "3": "minecraft:iron_ingot"
+    "0": {
+      "item": "brewevolution:hops"
+    },
+    "2": {
+      "item": "minecraft:barrel"
+    },
+    "3": {
+      "item": "minecraft:iron_ingot"
+    }
   },
   "result": {
     "id": "brewevolution:beer_barrel",

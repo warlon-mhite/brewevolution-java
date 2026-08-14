@@ -78,7 +78,7 @@ public class AperoBoardBlock extends HorizontalFacingBlock {
 		}
 
 		player.getHungerManager().add(NUTRITION, SATURATION);
-		world.playSound(null, pos, SoundEvents.ENTITY_GENERIC_EAT.value(), SoundCategory.PLAYERS, 0.8f, 1f);
+		world.playSound(null, pos, SoundEvents.ENTITY_GENERIC_EAT, SoundCategory.PLAYERS, 0.8f, 1f);
 		world.setBlockState(pos, state.with(SERVINGS, servings - 1), Block.NOTIFY_ALL);
 		return ActionResult.SUCCESS;
 	}

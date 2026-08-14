@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "brewevolution_pour",
   "ingredients": [
-    "brewevolution:calvados_bottle",
-    "brewevolution:glass"
+    {
+      "item": "brewevolution:calvados_bottle"
+    },
+    {
+      "item": "brewevolution:glass"
+    }
   ],
   "result": {
     "id": "brewevolution:calvados_glass",
