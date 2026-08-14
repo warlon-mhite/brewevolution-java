@@ -11,6 +11,7 @@ import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.screen.NamedScreenHandlerFactory;
+import net.minecraft.screen.ScreenHandler;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
@@ -54,6 +55,20 @@ public abstract class MachineBlock extends BlockWithEntity {
 			player.openHandledScreen(factory);
 		}
 		return ActionResult.SUCCESS;
+	}
+
+	/**
+	 * Comparator support, so a redstone contraption can tell a full barrel from an empty one. This
+	 * is how vanilla containers advertise their state and the cheapest automation hook there is.
+	 */
+	@Override
+	protected boolean hasComparatorOutput(BlockState state) {
+		return true;
+	}
+
+	@Override
+	protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
+		return ScreenHandler.calculateComparatorOutput(world.getBlockEntity(pos));
 	}
 
 	/** Null on the client: machines are simulated on the server and their progress is synced. */

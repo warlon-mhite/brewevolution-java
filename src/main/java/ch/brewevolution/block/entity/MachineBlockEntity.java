@@ -329,11 +329,16 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 
 	private void craft(FermentingRecipe recipe) {
 		// Consume exactly what the recipe asked for, whichever slot each ingredient landed in.
+		// Claim slots the same way the recipe matched them. Without tracking claims, two
+		// ingredients that both accept the contents of one slot — easy to write once recipes are
+		// datapack-supplied — would both be taken from it and the other slot left untouched.
+		boolean[] claimed = new boolean[SOLID_SLOTS.length];
 		for (var required : recipe.inputs()) {
-			for (int slot : SOLID_SLOTS) {
-				ItemStack stack = inventory.get(slot);
-				if (required.test(stack)) {
+			for (int i = 0; i < SOLID_SLOTS.length; i++) {
+				ItemStack stack = inventory.get(SOLID_SLOTS[i]);
+				if (!claimed[i] && required.test(stack)) {
 					stack.decrement(required.count());
+					claimed[i] = true;
 					break;
 				}
 			}

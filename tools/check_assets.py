@@ -102,6 +102,33 @@ def check_data_ids(errors):
                 errors.append(f"{path.relative_to(ROOT)}: unknown id {NS}:{name}")
 
 
+def check_mod_metadata(errors):
+    """Catch a branch's metadata being clobbered by a wholesale copy from the other one.
+
+    Both of these have actually happened: taking `src/main/resources/` from the 1.21.11 branch
+    brought its `"minecraft": "~1.21.11"` range and its mixin class name across, and the mod then
+    refused to load on 1.21.1 — a failure that only shows up when the game boots.
+    """
+    src = ROOT.parent.parent.parent  # Fabric/, three up from src/main/resources
+    properties = dict(
+        line.split("=", 1) for line in (src / "gradle.properties").read_text().splitlines()
+        if "=" in line and not line.startswith("#"))
+    mc_version = properties["minecraft_version"].strip()
+
+    mod_json = json.loads((ROOT / "fabric.mod.json").read_text())
+    declared = mod_json["depends"]["minecraft"]
+    if declared.lstrip("~>=< ") != mc_version:
+        errors.append(f"fabric.mod.json depends on minecraft {declared} "
+                      f"but gradle.properties builds {mc_version}")
+
+    for config in mod_json.get("mixins", []):
+        mixins = json.loads((ROOT / config).read_text())
+        package = mixins["package"].replace(".", "/")
+        for name in mixins.get("mixins", []) + mixins.get("client", []):
+            if not (src / "src/main/java" / package / f"{name}.java").exists():
+                errors.append(f"{config}: mixin {name} has no source file")
+
+
 def check_lang(errors):
     langs = {p.stem: json.loads(p.read_text()) for p in (ASSETS / "lang").glob("*.json")}
     if "en_us" not in langs:
@@ -121,6 +148,7 @@ def main():
     check_blockstates(errors)
     check_item_definitions(errors)
     check_paintings(errors)
+    check_mod_metadata(errors)
     check_data_ids(errors)
     check_lang(errors)
 

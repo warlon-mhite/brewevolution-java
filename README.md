@@ -72,6 +72,21 @@ On 1.21.1, ingredients are `{ "item": "..." }` objects rather than plain strings
 `#brewevolution:drinking_vessels`, `#brewevolution:empty_vessels`, `#brewevolution:hops`,
 `#brewevolution:machines`. Hops is also in `#c:crops` and its seeds in `#c:seeds`.
 
+## How a batch works
+
+Load the ingredients *and the vessels* — a barrel brewing beer takes four hops, one wheat, a water
+bucket and four mugs, and hands back four mugs of beer plus the empty bucket. A batch serves a
+round; you are running a tavern, not filling one glass at a time.
+
+Brewing takes 15 minutes and distilling 60, which is what the mod has always advertised. Both live
+in the recipe JSON. Distilling burns one blaze powder per 15 minutes, so four per batch.
+
+Cider is the one beverage that comes in two forms depending on what you load: glasses give you
+glasses, empty bottles give you bottles. Calvados distils a bottle of cider, so the bottled recipe
+is what starts that chain.
+
+Hops seeds drop from grass at 10%, the same way wheat seeds do. Bone meal does not work on hops.
+
 ## Notes
 
 Machines run like a furnace — no start button, so there is no packet to forge — tick server-side
