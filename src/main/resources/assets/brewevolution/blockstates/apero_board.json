@@ -1,78 +1,78 @@
 {
   "variants": {
-    "facing=north,servings=4": {
-      "model": "brewevolution:block/apero_board_full"
-    },
-    "facing=east,servings=4": {
-      "model": "brewevolution:block/apero_board_full",
-      "y": 90
-    },
-    "facing=south,servings=4": {
-      "model": "brewevolution:block/apero_board_full",
-      "y": 180
-    },
-    "facing=west,servings=4": {
-      "model": "brewevolution:block/apero_board_full",
-      "y": 270
-    },
-    "facing=north,servings=3": {
-      "model": "brewevolution:block/apero_board_stage1"
-    },
-    "facing=east,servings=3": {
-      "model": "brewevolution:block/apero_board_stage1",
-      "y": 90
-    },
-    "facing=south,servings=3": {
-      "model": "brewevolution:block/apero_board_stage1",
-      "y": 180
-    },
-    "facing=west,servings=3": {
-      "model": "brewevolution:block/apero_board_stage1",
-      "y": 270
-    },
-    "facing=north,servings=2": {
-      "model": "brewevolution:block/apero_board_stage2"
-    },
-    "facing=east,servings=2": {
-      "model": "brewevolution:block/apero_board_stage2",
-      "y": 90
-    },
-    "facing=south,servings=2": {
-      "model": "brewevolution:block/apero_board_stage2",
-      "y": 180
-    },
-    "facing=west,servings=2": {
-      "model": "brewevolution:block/apero_board_stage2",
-      "y": 270
-    },
-    "facing=north,servings=1": {
-      "model": "brewevolution:block/apero_board_stage3"
-    },
-    "facing=east,servings=1": {
-      "model": "brewevolution:block/apero_board_stage3",
-      "y": 90
-    },
-    "facing=south,servings=1": {
-      "model": "brewevolution:block/apero_board_stage3",
-      "y": 180
-    },
-    "facing=west,servings=1": {
-      "model": "brewevolution:block/apero_board_stage3",
-      "y": 270
-    },
     "facing=north,servings=0": {
-      "model": "brewevolution:block/apero_board_empty"
+      "model": "brewevolution:block/apero_board_0"
     },
     "facing=east,servings=0": {
-      "model": "brewevolution:block/apero_board_empty",
+      "model": "brewevolution:block/apero_board_0",
       "y": 90
     },
     "facing=south,servings=0": {
-      "model": "brewevolution:block/apero_board_empty",
+      "model": "brewevolution:block/apero_board_0",
       "y": 180
     },
     "facing=west,servings=0": {
-      "model": "brewevolution:block/apero_board_empty",
+      "model": "brewevolution:block/apero_board_0",
+      "y": 270
+    },
+    "facing=north,servings=1": {
+      "model": "brewevolution:block/apero_board_1"
+    },
+    "facing=east,servings=1": {
+      "model": "brewevolution:block/apero_board_1",
+      "y": 90
+    },
+    "facing=south,servings=1": {
+      "model": "brewevolution:block/apero_board_1",
+      "y": 180
+    },
+    "facing=west,servings=1": {
+      "model": "brewevolution:block/apero_board_1",
+      "y": 270
+    },
+    "facing=north,servings=2": {
+      "model": "brewevolution:block/apero_board_2"
+    },
+    "facing=east,servings=2": {
+      "model": "brewevolution:block/apero_board_2",
+      "y": 90
+    },
+    "facing=south,servings=2": {
+      "model": "brewevolution:block/apero_board_2",
+      "y": 180
+    },
+    "facing=west,servings=2": {
+      "model": "brewevolution:block/apero_board_2",
+      "y": 270
+    },
+    "facing=north,servings=3": {
+      "model": "brewevolution:block/apero_board_3"
+    },
+    "facing=east,servings=3": {
+      "model": "brewevolution:block/apero_board_3",
+      "y": 90
+    },
+    "facing=south,servings=3": {
+      "model": "brewevolution:block/apero_board_3",
+      "y": 180
+    },
+    "facing=west,servings=3": {
+      "model": "brewevolution:block/apero_board_3",
+      "y": 270
+    },
+    "facing=north,servings=4": {
+      "model": "brewevolution:block/apero_board_4"
+    },
+    "facing=east,servings=4": {
+      "model": "brewevolution:block/apero_board_4",
+      "y": 90
+    },
+    "facing=south,servings=4": {
+      "model": "brewevolution:block/apero_board_4",
+      "y": 180
+    },
+    "facing=west,servings=4": {
+      "model": "brewevolution:block/apero_board_4",
       "y": 270
     }
   }

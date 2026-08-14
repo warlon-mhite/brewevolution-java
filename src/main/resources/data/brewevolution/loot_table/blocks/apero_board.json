@@ -7,6 +7,13 @@
       "conditions": [
         {
           "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "brewevolution:apero_board",
+          "properties": {
+            "servings": "4"
+          }
         }
       ],
       "entries": [

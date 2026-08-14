@@ -5,12 +5,19 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.state.StateManager;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,5 +60,24 @@ public class VesselBlock extends HorizontalFacingBlock {
 	@Override
 	protected boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
 		return Block.sideCoversSmallSquare(world, pos.down(), Direction.UP);
+	}
+
+	/**
+	 * Picking a drink back up off the table. Serving a round means setting mugs down in front of
+	 * people, and needing a pickaxe swing to take one again would make that unusable — so a
+	 * right-click hands the vessel over, the way a lectern gives its book back.
+	 */
+	@Override
+	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+		if (world.isClient()) {
+			return ActionResult.SUCCESS;
+		}
+		ItemStack drink = new ItemStack(this);
+		if (!player.giveItemStack(drink)) {
+			player.dropItem(drink, false);
+		}
+		world.removeBlock(pos, false);
+		world.playSound(null, pos, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.BLOCKS, 0.4f, 1.6f);
+		return ActionResult.SUCCESS;
 	}
 }

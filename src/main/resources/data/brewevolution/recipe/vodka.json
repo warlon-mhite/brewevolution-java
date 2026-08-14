@@ -18,14 +18,14 @@
       "ingredient": {
         "item": "brewevolution:empty_bottle"
       },
-      "count": 1
+      "count": 4
     }
   ],
   "result": {
     "id": "brewevolution:vodka_bottle",
-    "count": 1
+    "count": 4
   },
-  "time": 9600,
+  "time": 72000,
   "liquid": {
     "item": "minecraft:water_bucket"
   },

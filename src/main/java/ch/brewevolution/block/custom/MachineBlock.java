@@ -9,12 +9,15 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.screen.NamedScreenHandlerFactory;
+import net.minecraft.screen.ScreenHandler;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -54,6 +57,36 @@ public abstract class MachineBlock extends BlockWithEntity {
 			player.openHandledScreen(factory);
 		}
 		return ActionResult.SUCCESS;
+	}
+
+	/**
+	 * Drop the machine's contents when it is broken. On 1.21.11 the block entity does this in
+	 * onBlockReplaced; that hook does not exist here, and leaving it out silently ate whatever was
+	 * inside.
+	 */
+	@Override
+	protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
+		if (!state.isOf(newState.getBlock())) {
+			if (world.getBlockEntity(pos) instanceof Inventory inventory) {
+				ItemScatterer.spawn(world, pos, inventory);
+				world.updateComparators(pos, this);
+			}
+			super.onStateReplaced(state, world, pos, newState, moved);
+		}
+	}
+
+	/**
+	 * Comparator support, so a redstone contraption can tell a full barrel from an empty one. This
+	 * is how vanilla containers advertise their state and the cheapest automation hook there is.
+	 */
+	@Override
+	protected boolean hasComparatorOutput(BlockState state) {
+		return true;
+	}
+
+	@Override
+	protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+		return ScreenHandler.calculateComparatorOutput(world.getBlockEntity(pos));
 	}
 
 	/** Null on the client: machines are simulated on the server and their progress is synced. */

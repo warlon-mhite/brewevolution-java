@@ -113,7 +113,8 @@ public class ModBlocks {
 		registerBlockItem(name, block, settings -> settings
 				.food(food)
 				.component(ModComponents.ALCOHOL_STRENGTH, alcoholStrength)
-				.maxCount(1));
+				// Stackable, because a barrel serves a round rather than a single mug.
+				.maxCount(16));
 		return Registry.register(Registries.BLOCK, Brewevolution.id(name), block);
 	}
 

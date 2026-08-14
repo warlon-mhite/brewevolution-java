@@ -1,0 +1,36 @@
+{
+  "type": "brewevolution:fermenting",
+  "machine": "beer_barrel",
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "brewevolution:crushed_apple"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:sugar"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "brewevolution:empty_bottle"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "brewevolution:cider_bottle",
+    "count": 4
+  },
+  "time": 18000,
+  "liquid": {
+    "item": "brewevolution:apple_juice_bucket"
+  },
+  "container": {
+    "id": "minecraft:bucket",
+    "count": 1
+  }
+}
