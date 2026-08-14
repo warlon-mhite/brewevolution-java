@@ -12,14 +12,14 @@
     },
     {
       "ingredient": "brewevolution:glass",
-      "count": 1
+      "count": 4
     }
   ],
   "result": {
     "id": "brewevolution:cider_glass",
-    "count": 1
+    "count": 4
   },
-  "time": 6000,
+  "time": 18000,
   "liquid": "brewevolution:apple_juice_bucket",
   "container": {
     "id": "minecraft:bucket",

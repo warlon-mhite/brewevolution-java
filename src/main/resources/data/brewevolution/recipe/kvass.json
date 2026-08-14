@@ -12,14 +12,14 @@
     },
     {
       "ingredient": "brewevolution:mug",
-      "count": 1
+      "count": 4
     }
   ],
   "result": {
     "id": "brewevolution:kvass_mug",
-    "count": 1
+    "count": 4
   },
-  "time": 4000,
+  "time": 12000,
   "liquid": "minecraft:water_bucket",
   "container": {
     "id": "minecraft:bucket",

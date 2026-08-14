@@ -4,12 +4,12 @@
   "inputs": [
     {
       "ingredient": "minecraft:apple",
-      "count": 1
+      "count": 4
     }
   ],
   "result": {
     "id": "brewevolution:crushed_apple",
-    "count": 1
+    "count": 4
   },
   "time": 80
 }

@@ -4,7 +4,7 @@
   "inputs": [
     {
       "ingredient": "brewevolution:crushed_apple",
-      "count": 1
+      "count": 2
     },
     {
       "ingredient": "minecraft:sugar",
@@ -12,14 +12,14 @@
     },
     {
       "ingredient": "brewevolution:empty_bottle",
-      "count": 1
+      "count": 2
     }
   ],
   "result": {
     "id": "brewevolution:calvados_bottle",
-    "count": 1
+    "count": 2
   },
-  "time": 9600,
+  "time": 36000,
   "liquid": "brewevolution:cider_bottle",
   "container": {
     "id": "brewevolution:empty_bottle",

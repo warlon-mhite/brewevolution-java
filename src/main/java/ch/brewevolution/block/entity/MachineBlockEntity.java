@@ -5,6 +5,7 @@ import ch.brewevolution.recipe.FermentingRecipeInput;
 import ch.brewevolution.recipe.MachineType;
 import ch.brewevolution.recipe.ModRecipes;
 import ch.brewevolution.screen.MachineScreenHandler;
+import ch.brewevolution.sound.ModSounds;
 import ch.brewevolution.util.ModTags;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.block.BlockState;
@@ -24,6 +25,7 @@ import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
@@ -67,8 +69,11 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 
 	private static final int[] SOLID_SLOTS = {SOLID_A_SLOT, SOLID_B_SLOT, SOLID_C_SLOT};
 
-	/** How long one fuel item keeps the alambic running. Four of them see a batch through. */
-	public static final int TICKS_PER_FUEL = 2400;
+	/** How long one fuel item keeps the alambic running. Four see a full batch through. */
+	public static final int TICKS_PER_FUEL = 18000;
+
+	/** The press is loud. Repeat its sound while it works rather than once per batch. */
+	private static final int PRESS_SOUND_INTERVAL = 40;
 
 	private static final int[] INPUT_SLOTS = {SOLID_A_SLOT, SOLID_B_SLOT, SOLID_C_SLOT, LIQUID_SLOT, FUEL_SLOT};
 
@@ -257,11 +262,19 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 
 		maxProgress = recipe.time();
 		progress++;
+		playWorkingSound(world, pos);
 		if (progress >= maxProgress) {
 			craft(recipe);
 			resetProgress();
 		}
 		markDirty(world, pos, state);
+	}
+
+	/** Audible feedback that a machine is running; the legacy press had a sound and used it. */
+	private void playWorkingSound(World world, BlockPos pos) {
+		if (machine == MachineType.PRESS && progress % PRESS_SOUND_INTERVAL == 1) {
+			world.playSound(null, pos, ModSounds.PRESSING, SoundCategory.BLOCKS, 0.6f, 1f);
+		}
 	}
 
 	private boolean isInputEmpty() {

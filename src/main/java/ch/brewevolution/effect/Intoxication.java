@@ -37,6 +37,8 @@ public final class Intoxication {
 	private static final int HAMMERED_THRESHOLD = 1800;
 
 	private static final float BURP_CHANCE = 0.3f;
+	/** Only the long drinks burp. A shot of vodka does not, and the legacy version agreed. */
+	private static final int BURP_MAX_STRENGTH = 15;
 
 	private Intoxication() {
 	}
@@ -52,7 +54,7 @@ public final class Intoxication {
 		int strength = stack.getOrDefault(ModComponents.ALCOHOL_STRENGTH, DEFAULT_STRENGTH);
 		apply(player, strength);
 
-		if (world.getRandom().nextFloat() < BURP_CHANCE) {
+		if (strength <= BURP_MAX_STRENGTH && world.getRandom().nextFloat() < BURP_CHANCE) {
 			world.playSound(null, player.getBlockPos(), ModSounds.BURP, SoundCategory.PLAYERS, 1f, 1f);
 		}
 	}
