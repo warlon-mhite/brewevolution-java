@@ -1,0 +1,28 @@
+{
+  "type": "brewevolution:fermenting",
+  "machine": "alambic",
+  "inputs": [
+    {
+      "ingredient": "minecraft:baked_potato",
+      "count": 16
+    },
+    {
+      "ingredient": "minecraft:wheat",
+      "count": 2
+    },
+    {
+      "ingredient": "brewevolution:empty_bottle",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "brewevolution:vodka_bottle",
+    "count": 1
+  },
+  "time": 9600,
+  "liquid": "minecraft:water_bucket",
+  "container": {
+    "id": "minecraft:bucket",
+    "count": 1
+  }
+}

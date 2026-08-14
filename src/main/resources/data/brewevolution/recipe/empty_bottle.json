@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "0",
+    "1",
+    "2"
+  ],
+  "key": {
+    "0": "minecraft:glass_pane",
+    "1": "minecraft:glass",
+    "2": "minecraft:glass"
+  },
+  "result": {
+    "id": "brewevolution:empty_bottle",
+    "count": 1
+  }
+}

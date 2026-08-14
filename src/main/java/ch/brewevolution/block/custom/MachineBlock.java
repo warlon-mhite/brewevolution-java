@@ -1,0 +1,72 @@
+package ch.brewevolution.block.custom;
+
+import ch.brewevolution.block.entity.MachineBlockEntity;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockRenderType;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.BlockWithEntity;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityTicker;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.screen.NamedScreenHandlerFactory;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.state.property.Properties;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Shared behaviour for the barrel, the alambic and the press: face the player when placed, open a
+ * screen on use, and tick on the server only.
+ */
+public abstract class MachineBlock extends BlockWithEntity {
+	public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
+
+	protected MachineBlock(Settings settings) {
+		super(settings);
+		setDefaultState(getDefaultState().with(FACING, Direction.NORTH));
+	}
+
+	@Override
+	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+		builder.add(FACING);
+	}
+
+	@Override
+	public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
+		return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+	}
+
+	@Override
+	protected BlockRenderType getRenderType(BlockState state) {
+		return BlockRenderType.MODEL;
+	}
+
+	@Override
+	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+		if (!world.isClient() && world.getBlockEntity(pos) instanceof NamedScreenHandlerFactory factory) {
+			player.openHandledScreen(factory);
+		}
+		return ActionResult.SUCCESS;
+	}
+
+	/** Null on the client: machines are simulated on the server and their progress is synced. */
+	@Override
+	public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state,
+			BlockEntityType<T> type) {
+		if (world.isClient()) {
+			return null;
+		}
+		return (tickWorld, tickPos, tickState, blockEntity) -> {
+			if (blockEntity instanceof MachineBlockEntity machine) {
+				machine.tick(tickWorld, tickPos, tickState);
+			}
+		};
+	}
+}

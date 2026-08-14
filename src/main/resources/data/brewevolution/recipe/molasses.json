@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "group": "molasses",
+  "ingredient": "minecraft:sugar_cane",
+  "experience": 0.2,
+  "cookingtime": 200,
+  "result": {
+    "id": "brewevolution:molasses",
+    "count": 1
+  }
+}

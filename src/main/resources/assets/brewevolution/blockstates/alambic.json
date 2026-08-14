@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "brewevolution:block/alambic"
+    },
+    "facing=east": {
+      "model": "brewevolution:block/alambic",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "brewevolution:block/alambic",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "brewevolution:block/alambic",
+      "y": 270
+    }
+  }
+}

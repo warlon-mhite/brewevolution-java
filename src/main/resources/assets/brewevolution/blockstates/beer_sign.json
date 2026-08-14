@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "brewevolution:block/beer_sign"
+    },
+    "facing=east": {
+      "model": "brewevolution:block/beer_sign",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "brewevolution:block/beer_sign",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "brewevolution:block/beer_sign",
+      "y": 270
+    }
+  }
+}

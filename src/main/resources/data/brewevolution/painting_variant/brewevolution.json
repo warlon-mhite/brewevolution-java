@@ -1,0 +1,13 @@
+{
+  "asset_id": "brewevolution:brewevolution",
+  "width": 1,
+  "height": 1,
+  "title": {
+    "translate": "painting.brewevolution.brewevolution.title",
+    "color": "yellow"
+  },
+  "author": {
+    "translate": "painting.brewevolution.brewevolution.author",
+    "color": "gray"
+  }
+}

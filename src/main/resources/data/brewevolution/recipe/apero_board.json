@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "apero",
+  "pattern": [
+    "01",
+    "2 "
+  ],
+  "key": {
+    "0": "brewevolution:cheese",
+    "1": "minecraft:beef",
+    "2": "minecraft:oak_slab"
+  },
+  "result": {
+    "id": "brewevolution:apero_board",
+    "count": 1
+  }
+}

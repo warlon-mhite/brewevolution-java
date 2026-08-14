@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "brewevolution:block/rum_glass"
+    },
+    "facing=east": {
+      "model": "brewevolution:block/rum_glass",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "brewevolution:block/rum_glass",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "brewevolution:block/rum_glass",
+      "y": 270
+    }
+  }
+}

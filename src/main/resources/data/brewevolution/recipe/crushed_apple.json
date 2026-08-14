@@ -1,0 +1,15 @@
+{
+  "type": "brewevolution:fermenting",
+  "machine": "press",
+  "inputs": [
+    {
+      "ingredient": "minecraft:apple",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "brewevolution:crushed_apple",
+    "count": 1
+  },
+  "time": 80
+}

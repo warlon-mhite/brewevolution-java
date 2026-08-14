@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "beersign",
+  "pattern": [
+    "0 2",
+    "345"
+  ],
+  "key": {
+    "0": "minecraft:iron_nugget",
+    "2": "minecraft:iron_nugget",
+    "3": "#minecraft:planks",
+    "4": "brewevolution:mug",
+    "5": "#minecraft:planks"
+  },
+  "result": {
+    "id": "brewevolution:beer_sign",
+    "count": 1
+  }
+}

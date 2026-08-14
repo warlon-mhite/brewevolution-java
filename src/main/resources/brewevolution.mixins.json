@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "ch.brewevolution.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"ConsumableComponentMixin"
+	],
+	"client": [
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

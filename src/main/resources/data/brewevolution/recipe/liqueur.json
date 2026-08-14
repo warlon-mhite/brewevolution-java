@@ -1,0 +1,28 @@
+{
+  "type": "brewevolution:fermenting",
+  "machine": "alambic",
+  "inputs": [
+    {
+      "ingredient": "minecraft:sweet_berries",
+      "count": 32
+    },
+    {
+      "ingredient": "minecraft:sugar",
+      "count": 2
+    },
+    {
+      "ingredient": "brewevolution:empty_bottle",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "brewevolution:liqueur_bottle",
+    "count": 1
+  },
+  "time": 9600,
+  "liquid": "brewevolution:vodka_bottle",
+  "container": {
+    "id": "brewevolution:empty_bottle",
+    "count": 1
+  }
+}

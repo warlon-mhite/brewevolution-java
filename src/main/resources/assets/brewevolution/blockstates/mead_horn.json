@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "brewevolution:block/mead_horn"
+    },
+    "facing=east": {
+      "model": "brewevolution:block/mead_horn",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "brewevolution:block/mead_horn",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "brewevolution:block/mead_horn",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "asset_id": "brewevolution:drakkar",
+  "width": 2,
+  "height": 1,
+  "title": {
+    "translate": "painting.brewevolution.drakkar.title",
+    "color": "yellow"
+  },
+  "author": {
+    "translate": "painting.brewevolution.drakkar.author",
+    "color": "gray"
+  }
+}

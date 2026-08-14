@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "brewevolution:block/kvass_mug"
+    },
+    "facing=east": {
+      "model": "brewevolution:block/kvass_mug",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "brewevolution:block/kvass_mug",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "brewevolution:block/kvass_mug",
+      "y": 270
+    }
+  }
+}

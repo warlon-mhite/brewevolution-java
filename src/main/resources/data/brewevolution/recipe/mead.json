@@ -1,0 +1,24 @@
+{
+  "type": "brewevolution:fermenting",
+  "machine": "beer_barrel",
+  "inputs": [
+    {
+      "ingredient": "minecraft:honey_bottle",
+      "count": 2
+    },
+    {
+      "ingredient": "brewevolution:horn",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "brewevolution:mead_horn",
+    "count": 1
+  },
+  "time": 6000,
+  "liquid": "minecraft:water_bucket",
+  "container": {
+    "id": "minecraft:bucket",
+    "count": 1
+  }
+}

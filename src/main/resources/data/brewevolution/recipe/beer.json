@@ -1,0 +1,28 @@
+{
+  "type": "brewevolution:fermenting",
+  "machine": "beer_barrel",
+  "inputs": [
+    {
+      "ingredient": "brewevolution:hops",
+      "count": 4
+    },
+    {
+      "ingredient": "minecraft:wheat",
+      "count": 1
+    },
+    {
+      "ingredient": "brewevolution:mug",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "brewevolution:beer_mug",
+    "count": 1
+  },
+  "time": 6000,
+  "liquid": "minecraft:water_bucket",
+  "container": {
+    "id": "minecraft:bucket",
+    "count": 1
+  }
+}

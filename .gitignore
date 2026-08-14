@@ -1,0 +1,32 @@
+# Gradle
+.gradle/
+build/
+out/
+classes/
+
+# Fabric Loom
+.fabric/
+run/
+remappedSrc/
+src/main/generated/.cache/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# macOS
+.DS_Store
+
+# Legacy MCreator build output (kept out of the port's history)
+MCreator-old-version/build/
+MCreator-old-version/run/
+MCreator-old-version/.gradle/
+MCreator-old-version/.mcreator/gradleCache/
+MCreator-old-version/.mcreator/generatorGradleCache/

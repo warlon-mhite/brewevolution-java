@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "mug",
+  "pattern": [
+    "01 ",
+    "345",
+    "67 "
+  ],
+  "key": {
+    "0": "minecraft:iron_nugget",
+    "1": "minecraft:iron_nugget",
+    "3": "#minecraft:planks",
+    "4": "#minecraft:planks",
+    "5": "minecraft:stick",
+    "6": "minecraft:iron_nugget",
+    "7": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "brewevolution:mug",
+    "count": 1
+  }
+}

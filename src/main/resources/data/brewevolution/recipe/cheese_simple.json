@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "cheese",
+  "ingredients": [
+    "minecraft:milk_bucket",
+    "minecraft:brown_mushroom"
+  ],
+  "result": {
+    "id": "brewevolution:cheese",
+    "count": 1
+  }
+}

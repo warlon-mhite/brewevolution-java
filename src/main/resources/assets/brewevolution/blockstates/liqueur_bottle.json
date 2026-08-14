@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "brewevolution:block/liqueur_bottle"
+    },
+    "facing=east": {
+      "model": "brewevolution:block/liqueur_bottle",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "brewevolution:block/liqueur_bottle",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "brewevolution:block/liqueur_bottle",
+      "y": 270
+    }
+  }
+}
