@@ -4,9 +4,7 @@ import ch.brewevolution.block.ModBlocks;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CropBlock;
 import net.minecraft.item.ItemConvertible;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.world.WorldView;
 
 /**
@@ -28,18 +26,9 @@ public class HopsCropBlock extends CropBlock {
 		return ModBlocks.HOPS_SEEDS;
 	}
 
+	/** Bone meal never gets past this, so {@code canGrow} and {@code grow} need no overrides. */
 	@Override
 	public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state) {
 		return false;
-	}
-
-	@Override
-	public boolean canGrow(net.minecraft.world.World world, Random random, BlockPos pos, BlockState state) {
-		return false;
-	}
-
-	@Override
-	public void grow(ServerWorld world, Random random, BlockPos pos, BlockState state) {
-		// No-op: bone meal does nothing to hops.
 	}
 }

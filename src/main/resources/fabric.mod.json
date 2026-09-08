@@ -13,14 +13,13 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [ "ch.brewevolution.Brewevolution" ],
-		"client": [ "ch.brewevolution.BrewevolutionClient" ],
-		"fabric-datagen": [ "ch.brewevolution.datagen.BrewevolutionDataGenerator" ]
+		"client": [ "ch.brewevolution.BrewevolutionClient" ]
 	},
 	"mixins": [ "brewevolution.mixins.json" ],
 	"depends": {
 		"fabricloader": ">=0.16.0",
-		"minecraft": "~1.21.1",
+		"minecraft": ">=1.21.1 <1.21.2",
 		"java": ">=21",
-		"fabric-api": "*"
+		"fabric-api": ">=0.103.0"
 	}
 }

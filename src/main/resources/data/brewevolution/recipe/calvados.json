@@ -6,7 +6,7 @@
       "ingredient": {
         "item": "brewevolution:crushed_apple"
       },
-      "count": 2
+      "count": 1
     },
     {
       "ingredient": {
@@ -18,12 +18,12 @@
       "ingredient": {
         "item": "brewevolution:empty_bottle"
       },
-      "count": 2
+      "count": 1
     }
   ],
   "result": {
     "id": "brewevolution:calvados_bottle",
-    "count": 2
+    "count": 1
   },
   "time": 36000,
   "liquid": {

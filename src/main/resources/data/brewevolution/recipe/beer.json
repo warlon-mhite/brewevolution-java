@@ -4,9 +4,9 @@
   "inputs": [
     {
       "ingredient": {
-        "item": "brewevolution:hops"
+        "tag": "brewevolution:hops"
       },
-      "count": 4
+      "count": 16
     },
     {
       "ingredient": {

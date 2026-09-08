@@ -76,6 +76,33 @@ def collect_ids():
     return ids
 
 
+def collect_tag_names():
+    """Tag names are ids too — read them off disk so adding a tag needs no edit here."""
+    return {p.stem for p in (DATA / "tags").rglob("*.json")}
+
+
+def check_orphan_textures(errors):
+    """The other direction: a texture nothing references is dead weight in the jar.
+
+    26 GUI sprites survived the port this way — the frames of the legacy progress bar, replaced by
+    one synced integer and then never deleted. Referencing checks alone cannot see them.
+    """
+    referenced = set()
+    for path in (ASSETS / "models").rglob("*.json"):
+        for texture in json.loads(path.read_text()).get("textures", {}).values():
+            if texture.startswith(f"{NS}:"):
+                referenced.add(texture.split(":", 1)[1])
+    # GUI backgrounds and sprites are named in Java, not in any model.
+    for path in (ROOT.parent / "java").rglob("*.java"):
+        text = path.read_text()
+        for part in text.split('id("textures/')[1:]:
+            referenced.add(part.split('"')[0].removesuffix(".png"))
+    for path in (ASSETS / "textures").rglob("*.png"):
+        name = path.relative_to(ASSETS / "textures").with_suffix("").as_posix()
+        if name not in referenced and not name.startswith("painting/"):
+            errors.append(f"textures/{name}.png is referenced by nothing")
+
+
 def check_paintings(errors):
     """A painting variant's asset_id names a texture under textures/painting/, not an item."""
     for path in (DATA / "painting_variant").glob("*.json"):
@@ -86,7 +113,7 @@ def check_paintings(errors):
 
 
 def check_data_ids(errors):
-    known = collect_ids()
+    known = collect_ids() | collect_tag_names() | {"hops_crop", "hops_seeds"}
     for path in DATA.rglob("*.json"):
         if path.parent.name == "painting_variant":
             continue  # handled by check_paintings, whose ids are textures
@@ -96,10 +123,47 @@ def check_data_ids(errors):
             # Skip tag/loot/recipe self-references and our own recipe type.
             if not name or "/" in token or name in {"fermenting", "brewevolution"}:
                 continue
-            if name not in known and name not in {"hops_crop", "machines", "alcoholic_drinks",
-                                                  "drinking_vessels", "empty_vessels",
-                                                  "distillery_fuel", "hops", "hops_seeds"}:
+            if name not in known:
                 errors.append(f"{path.relative_to(ROOT)}: unknown id {NS}:{name}")
+
+
+def ingredient_ids(value):
+    """An ingredient as the ids it names, '#'-prefixed for tags, in either syntax.
+
+    1.21.2 turned ingredients into plain strings (`"minecraft:apple"`, `"#c:crops"`); 1.21.1 still
+    writes objects (`{"item": ...}`, `{"tag": ...}`). Both can also be a list of alternatives.
+    """
+    if isinstance(value, list):
+        return [i for v in value for i in ingredient_ids(v)]
+    if isinstance(value, dict):
+        return ["#" + value["tag"]] if "tag" in value else [value["item"]]
+    return [value]
+
+
+def check_fermenting_recipes(errors):
+    """The machine routes items by tag, so a recipe and the tags have to agree.
+
+    A `liquid` outside #brewevolution:machine_liquids can still be loaded by hand, but no hopper
+    will ever put it there and the machine will look broken; a `container` with no `liquid` has
+    nothing to hand back and would be minted from nothing.
+    """
+    liquids = set(json.loads(
+        (DATA / "tags/item/machine_liquids.json").read_text())["values"])
+    for path in (DATA / "recipe").glob("*.json"):
+        recipe = json.loads(path.read_text())
+        if recipe.get("type") != f"{NS}:fermenting":
+            continue
+        liquid = recipe.get("liquid")
+        for name in ingredient_ids(liquid) if liquid else []:
+            if name not in liquids:
+                errors.append(f"recipe/{path.name}: liquid {name} is not in #{NS}:machine_liquids")
+        if "container" in recipe and not liquid:
+            errors.append(f"recipe/{path.name}: has a container but no liquid to return it for")
+        for entry in recipe.get("inputs", []):
+            for ingredient in ingredient_ids(entry["ingredient"]):
+                if not ingredient.startswith("#") and ingredient in liquids:
+                    errors.append(f"recipe/{path.name}: {ingredient} is a liquid, so it can never "
+                                  f"reach a solid slot")
 
 
 def check_mod_metadata(errors):
@@ -117,7 +181,7 @@ def check_mod_metadata(errors):
 
     mod_json = json.loads((ROOT / "fabric.mod.json").read_text())
     declared = mod_json["depends"]["minecraft"]
-    if declared.lstrip("~>=< ") != mc_version:
+    if mc_version not in declared:
         errors.append(f"fabric.mod.json depends on minecraft {declared} "
                       f"but gradle.properties builds {mc_version}")
 
@@ -147,6 +211,8 @@ def main():
     check_models(errors)
     check_blockstates(errors)
     check_item_definitions(errors)
+    check_orphan_textures(errors)
+    check_fermenting_recipes(errors)
     check_paintings(errors)
     check_mod_metadata(errors)
     check_data_ids(errors)

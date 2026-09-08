@@ -10,6 +10,8 @@ import ch.brewevolution.block.custom.HopsCropBlock;
 import ch.brewevolution.block.custom.PressBlock;
 import ch.brewevolution.block.custom.VesselBlock;
 import ch.brewevolution.component.ModComponents;
+import ch.brewevolution.item.BottleItem;
+import ch.brewevolution.item.DrinkableBlockItem;
 import ch.brewevolution.item.ModFoodComponents;
 import ch.brewevolution.item.ModItems;
 import net.minecraft.block.AbstractBlock;
@@ -18,11 +20,11 @@ import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemConvertible;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.sound.BlockSoundGroup;
 
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 /**
@@ -30,27 +32,36 @@ import java.util.function.UnaryOperator;
  * own registry key before construction arrived in 1.21.3.
  */
 public class ModBlocks {
+	/** Spirits and mead do not burp; only beer and cider ever did. */
+	private static final float NO_BURP = 0f;
+
+	/** Servings in a full bottle, spent one at a time by pouring into a glass. */
+	public static final int BOTTLE_SERVINGS = 4;
+
 	// --- empty vessels, registered first so the filled ones can hand them back on use ---
 	public static final Block MUG = registerVessel("mug");
 	public static final Block GLASS = registerVessel("glass");
 
 	// --- filled vessels: drinking one returns the empty and applies intoxication ---
-	public static final Block BEER_MUG = registerDrink("beer_mug", ModFoodComponents.beer(MUG), 15);
-	public static final Block KVASS_MUG = registerDrink("kvass_mug", ModFoodComponents.kvass(MUG), 5);
-	public static final Block CIDER_GLASS = registerDrink("cider_glass", ModFoodComponents.cider(GLASS), 15);
-	public static final Block CALVADOS_GLASS = registerDrink("calvados_glass", ModFoodComponents.calvados(GLASS), 20);
-	public static final Block RUM_GLASS = registerDrink("rum_glass", ModFoodComponents.spirit(GLASS), 20);
-	public static final Block VODKA_GLASS = registerDrink("vodka_glass", ModFoodComponents.spirit(GLASS), 25);
-	public static final Block LIQUEUR_GLASS = registerDrink("liqueur_glass", ModFoodComponents.spirit(GLASS), 28);
+	public static final Block BEER_MUG = registerDrink("beer_mug", ModFoodComponents.beer(MUG), 15, 0.35f);
+	public static final Block KVASS_MUG = registerDrink("kvass_mug", ModFoodComponents.kvass(MUG), 5, NO_BURP);
+	public static final Block CIDER_GLASS = registerDrink("cider_glass", ModFoodComponents.cider(GLASS), 15, 0.10f);
+	public static final Block CALVADOS_GLASS = registerDrink("calvados_glass", ModFoodComponents.calvados(GLASS), 20,
+			NO_BURP);
+	public static final Block RUM_GLASS = registerDrink("rum_glass", ModFoodComponents.spirit(GLASS), 20, NO_BURP);
+	public static final Block VODKA_GLASS = registerDrink("vodka_glass", ModFoodComponents.spirit(GLASS), 25, NO_BURP);
+	public static final Block LIQUEUR_GLASS = registerDrink("liqueur_glass", ModFoodComponents.spirit(GLASS), 28,
+			NO_BURP);
 
-	// --- bottles: poured into glasses rather than drunk from ---
-	public static final Block CIDER_BOTTLE = registerBottle("cider_bottle");
-	public static final Block CALVADOS_BOTTLE = registerBottle("calvados_bottle");
-	public static final Block RUM_BOTTLE = registerBottle("rum_bottle");
-	public static final Block VODKA_BOTTLE = registerBottle("vodka_bottle");
-	public static final Block LIQUEUR_BOTTLE = registerBottle("liqueur_bottle");
+	// --- bottles: poured into glasses rather than drunk from, four servings each ---
+	public static final Block CIDER_BOTTLE = registerBottle("cider_bottle", () -> CIDER_GLASS);
+	public static final Block CALVADOS_BOTTLE = registerBottle("calvados_bottle", () -> CALVADOS_GLASS);
+	public static final Block RUM_BOTTLE = registerBottle("rum_bottle", () -> RUM_GLASS);
+	public static final Block VODKA_BOTTLE = registerBottle("vodka_bottle", () -> VODKA_GLASS);
+	public static final Block LIQUEUR_BOTTLE = registerBottle("liqueur_bottle", () -> LIQUEUR_GLASS);
 
-	public static final Block MEAD_HORN = registerDrink("mead_horn", ModFoodComponents.mead(ModItems.HORN), 18);
+	public static final Block MEAD_HORN = registerDrink("mead_horn", ModFoodComponents.mead(ModItems.HORN), 18,
+			NO_BURP);
 
 	// --- crop: eight states of one block, not eight blocks ---
 	public static final Block HOPS_CROP = registerWithoutItem("hops_crop",
@@ -95,12 +106,14 @@ public class ModBlocks {
 	}
 
 	/**
-	 * A full bottle. Pouring one into a glass is a shapeless craft, and the recipe remainder is what
-	 * hands the empty bottle back — the same mechanism that returns your bucket when you bake a cake.
+	 * A full bottle: four servings, poured one at a time into a placed glass. The servings ride on
+	 * durability, which shows the level in the slot and keeps bottles unstackable — a stack sharing
+	 * one counter is how the original quietly destroyed 63 bottles at a time.
 	 */
-	private static Block registerBottle(String name) {
-		Block block = new BottleBlock(vesselSettings());
-		registerBlockItem(name, block, settings -> settings.recipeRemainder(ModItems.EMPTY_BOTTLE));
+	private static Block registerBottle(String name, Supplier<Block> filledGlass) {
+		Block block = new BottleBlock(vesselSettings(), filledGlass);
+		Item.Settings itemSettings = new Item.Settings().maxDamage(BOTTLE_SERVINGS);
+		Registry.register(Registries.ITEM, Brewevolution.id(name), new BottleItem(block, itemSettings));
 		return Registry.register(Registries.BLOCK, Brewevolution.id(name), block);
 	}
 
@@ -108,13 +121,17 @@ public class ModBlocks {
 	 * A filled vessel. The block is placeable furniture; its item is drinkable and converts back
 	 * into the empty when finished, which on 1.21.1 is carried by the food component itself.
 	 */
-	private static Block registerDrink(String name, FoodComponent food, int alcoholStrength) {
+	private static Block registerDrink(String name, FoodComponent food, int alcoholStrength, float burpChance) {
 		Block block = new VesselBlock(vesselSettings());
-		registerBlockItem(name, block, settings -> settings
+		Item.Settings itemSettings = new Item.Settings()
 				.food(food)
+				.component(ModComponents.BURP_CHANCE, burpChance)
 				.component(ModComponents.ALCOHOL_STRENGTH, alcoholStrength)
-				// Stackable, because a barrel serves a round rather than a single mug.
-				.maxCount(16));
+				// Stackable, because a barrel serves a round rather than a single mug. The original
+				// made every drink unstackable; that is the one place the port's batch output is
+				// worth the divergence, and the cost per drink is unchanged.
+				.maxCount(16);
+		Registry.register(Registries.ITEM, Brewevolution.id(name), new DrinkableBlockItem(block, itemSettings));
 		return Registry.register(Registries.BLOCK, Brewevolution.id(name), block);
 	}
 

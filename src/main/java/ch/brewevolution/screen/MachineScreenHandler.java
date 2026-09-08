@@ -1,15 +1,19 @@
 package ch.brewevolution.screen;
 
 import ch.brewevolution.block.entity.MachineBlockEntity;
+import ch.brewevolution.recipe.MachineType;
+import ch.brewevolution.util.ModTags;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.screen.ArrayPropertyDelegate;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
-import net.minecraft.util.math.BlockPos;
 
 /**
  * One handler for all three machines. Slot coordinates match the generated GUI backgrounds.
@@ -23,56 +27,60 @@ public class MachineScreenHandler extends ScreenHandler {
 
 	private final Inventory inventory;
 	private final PropertyDelegate propertyDelegate;
+	private final MachineType machine;
 	private final int machineSlots;
-	private final boolean burnsFuel;
 
-	/** Client-side constructor: the block entity is read back from the position we were sent. */
-	public MachineScreenHandler(int syncId, PlayerInventory playerInventory, BlockPos pos) {
-		this(syncId, playerInventory,
-				(MachineBlockEntity) playerInventory.player.getEntityWorld().getBlockEntity(pos),
-				new ArrayPropertyDelegate(4));
+	/**
+	 * Client-side constructor. It builds its own inventory rather than casting whatever block
+	 * entity happens to be at a position — the contents arrive through the handler's own slot
+	 * sync anyway, and the lookup was one missing block entity away from an NPE on the network
+	 * thread, which disconnects the player.
+	 */
+	public MachineScreenHandler(int syncId, PlayerInventory playerInventory, MachineType machine) {
+		this(syncId, playerInventory, new SimpleInventory(MachineBlockEntity.SIZE),
+				new ArrayPropertyDelegate(MachineBlockEntity.PROPERTY_COUNT), machine);
 	}
 
-	public MachineScreenHandler(int syncId, PlayerInventory playerInventory, MachineBlockEntity blockEntity,
-			PropertyDelegate propertyDelegate) {
+	public MachineScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory,
+			PropertyDelegate propertyDelegate, MachineType machine) {
 		super(ModScreenHandlers.MACHINE, syncId);
-		this.inventory = blockEntity;
+		this.inventory = inventory;
 		this.propertyDelegate = propertyDelegate;
-		this.burnsFuel = blockEntity.burnsFuel();
+		this.machine = machine;
 
 		addSlot(new Slot(inventory, MachineBlockEntity.SOLID_A_SLOT, 26, 17));
 		addSlot(new Slot(inventory, MachineBlockEntity.SOLID_B_SLOT, 44, 17));
 		addSlot(new Slot(inventory, MachineBlockEntity.SOLID_C_SLOT, 62, 17));
-		addSlot(new Slot(inventory, MachineBlockEntity.LIQUID_SLOT, 26, 38));
+		addSlot(new LiquidSlot(inventory, MachineBlockEntity.LIQUID_SLOT, 26, 38));
 		addSlot(new OutputSlot(inventory, MachineBlockEntity.OUTPUT_SLOT, 116, 30));
-		if (burnsFuel) {
-			addSlot(new Slot(inventory, MachineBlockEntity.FUEL_SLOT, 44, 38));
+		if (machine.burnsFuel()) {
+			addSlot(new FilteredSlot(inventory, MachineBlockEntity.FUEL_SLOT, 44, 38,
+					ModTags.Items.DISTILLERY_FUEL));
 		}
-		this.machineSlots = burnsFuel ? 6 : 5;
+		this.machineSlots = machine.burnsFuel() ? 6 : 5;
 
 		addPlayerInventory(playerInventory);
 		addPlayerHotbar(playerInventory);
 		addProperties(propertyDelegate);
 	}
 
-	public boolean isRunning() {
-		return propertyDelegate.get(0) > 0;
+	public MachineType getMachine() {
+		return machine;
 	}
 
 	public boolean burnsFuel() {
-		return burnsFuel;
+		return machine.burnsFuel();
 	}
 
+	/** Both gauges arrive as permille; see {@code MachineBlockEntity.propertyDelegate}. */
 	public int getScaledArrowProgress() {
-		int progress = propertyDelegate.get(0);
-		int maxProgress = propertyDelegate.get(1);
-		return maxProgress != 0 ? progress * ARROW_WIDTH / maxProgress : 0;
+		return propertyDelegate.get(MachineBlockEntity.PROGRESS_PROPERTY) * ARROW_WIDTH
+				/ MachineBlockEntity.PERMILLE;
 	}
 
 	public int getScaledFuel() {
-		int fuel = propertyDelegate.get(2);
-		int maxFuel = propertyDelegate.get(3);
-		return maxFuel != 0 ? fuel * FLAME_HEIGHT / maxFuel : 0;
+		return propertyDelegate.get(MachineBlockEntity.FUEL_PROPERTY) * FLAME_HEIGHT
+				/ MachineBlockEntity.PERMILLE;
 	}
 
 	@Override
@@ -89,7 +97,7 @@ public class MachineScreenHandler extends ScreenHandler {
 			if (!insertItem(stack, machineSlots, slots.size(), true)) {
 				return ItemStack.EMPTY;
 			}
-		} else if (!insertItem(stack, 0, machineSlots, false)) {
+		} else if (!insertIntoMachine(stack)) {
 			return ItemStack.EMPTY;
 		}
 
@@ -99,6 +107,21 @@ public class MachineScreenHandler extends ScreenHandler {
 			slot.markDirty();
 		}
 		return moved;
+	}
+
+	/**
+	 * Shift-clicking sends each item where it is useful: fuel under the alambic, liquids to the
+	 * liquid slot, everything else to the ingredient slots. Scanning the slots in index order would
+	 * drop blaze powder into the first free ingredient slot instead.
+	 */
+	private boolean insertIntoMachine(ItemStack stack) {
+		if (burnsFuel() && stack.isIn(ModTags.Items.DISTILLERY_FUEL)) {
+			return insertItem(stack, MachineBlockEntity.FUEL_SLOT, MachineBlockEntity.FUEL_SLOT + 1, false);
+		}
+		if (stack.isIn(ModTags.Items.MACHINE_LIQUIDS)) {
+			return insertItem(stack, MachineBlockEntity.LIQUID_SLOT, MachineBlockEntity.LIQUID_SLOT + 1, false);
+		}
+		return insertItem(stack, MachineBlockEntity.SOLID_A_SLOT, MachineBlockEntity.LIQUID_SLOT, false);
 	}
 
 	@Override
@@ -129,6 +152,36 @@ public class MachineScreenHandler extends ScreenHandler {
 		@Override
 		public boolean canInsert(ItemStack stack) {
 			return false;
+		}
+	}
+
+	private static class FilteredSlot extends Slot {
+		private final TagKey<Item> accepted;
+
+		FilteredSlot(Inventory inventory, int index, int x, int y, TagKey<Item> accepted) {
+			super(inventory, index, x, y);
+			this.accepted = accepted;
+		}
+
+		@Override
+		public boolean canInsert(ItemStack stack) {
+			return stack.isIn(accepted);
+		}
+	}
+
+	/**
+	 * One bucket or bottle at a time. The machine hands the empty container back into this slot
+	 * when a batch finishes, so it has to be free by then — a stack of sixty-four cider bottles
+	 * would otherwise return sixty-three empties into an occupied slot and lose every one.
+	 */
+	private static class LiquidSlot extends FilteredSlot {
+		LiquidSlot(Inventory inventory, int index, int x, int y) {
+			super(inventory, index, x, y, ModTags.Items.MACHINE_LIQUIDS);
+		}
+
+		@Override
+		public int getMaxItemCount() {
+			return 1;
 		}
 	}
 }

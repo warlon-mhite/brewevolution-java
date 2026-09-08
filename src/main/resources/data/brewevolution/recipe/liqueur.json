@@ -18,12 +18,12 @@
       "ingredient": {
         "item": "brewevolution:empty_bottle"
       },
-      "count": 2
+      "count": 1
     }
   ],
   "result": {
     "id": "brewevolution:liqueur_bottle",
-    "count": 2
+    "count": 1
   },
   "time": 36000,
   "liquid": {

@@ -19,8 +19,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * — with no compile-time dependency on us. Fabric API has no event for this, which is the bar the
  * cookbook sets for reaching for a mixin.
  *
- * <p>The 1.21.11 branch injects into {@code ConsumableComponent.finishConsumption} instead; the
- * consumable component did not exist until 1.21.2.
+ * <p><b>Check this first on every Minecraft version bump.</b> The whole drunkenness system hangs on
+ * this one injection and the target has already moved once inside the 1.21 line: the {@code main}
+ * branch (1.21.11) hooks {@code ConsumableComponent.finishConsumption} instead, because the
+ * consumable component did not exist before 1.21.2. {@code defaultRequire: 1} turns a miss into a
+ * crash on world load rather than a mod that looks fine and never gets anyone drunk, which is the
+ * right way round — and {@code fabric.mod.json} pins Minecraft to a single version so a bump has to
+ * be deliberate.
  */
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {

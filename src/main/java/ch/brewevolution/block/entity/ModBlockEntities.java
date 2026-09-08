@@ -13,29 +13,26 @@ import net.minecraft.util.math.BlockPos;
 public class ModBlockEntities {
 	public static final BlockEntityType<MachineBlockEntity> BEER_BARREL = Registry.register(
 			Registries.BLOCK_ENTITY_TYPE, Brewevolution.id("beer_barrel"),
-			FabricBlockEntityTypeBuilder.create(ModBlockEntities::createBeerBarrel, ModBlocks.BEER_BARREL).build(null));
+			FabricBlockEntityTypeBuilder.create(ModBlockEntities::createBeerBarrel, ModBlocks.BEER_BARREL).build());
 
 	public static final BlockEntityType<MachineBlockEntity> ALAMBIC = Registry.register(
 			Registries.BLOCK_ENTITY_TYPE, Brewevolution.id("alambic"),
-			FabricBlockEntityTypeBuilder.create(ModBlockEntities::createAlambic, ModBlocks.ALAMBIC).build(null));
+			FabricBlockEntityTypeBuilder.create(ModBlockEntities::createAlambic, ModBlocks.ALAMBIC).build());
 
 	public static final BlockEntityType<MachineBlockEntity> PRESS = Registry.register(
 			Registries.BLOCK_ENTITY_TYPE, Brewevolution.id("press"),
-			FabricBlockEntityTypeBuilder.create(ModBlockEntities::createPress, ModBlocks.PRESS).build(null));
+			FabricBlockEntityTypeBuilder.create(ModBlockEntities::createPress, ModBlocks.PRESS).build());
 
 	public static MachineBlockEntity createBeerBarrel(BlockPos pos, BlockState state) {
-		return new MachineBlockEntity(ModBlockEntities.BEER_BARREL, MachineType.BEER_BARREL, false,
-				"block.brewevolution.beer_barrel", pos, state);
+		return new MachineBlockEntity(ModBlockEntities.BEER_BARREL, MachineType.BEER_BARREL, pos, state);
 	}
 
 	public static MachineBlockEntity createAlambic(BlockPos pos, BlockState state) {
-		return new MachineBlockEntity(ModBlockEntities.ALAMBIC, MachineType.ALAMBIC, true,
-				"block.brewevolution.alambic", pos, state);
+		return new MachineBlockEntity(ModBlockEntities.ALAMBIC, MachineType.ALAMBIC, pos, state);
 	}
 
 	public static MachineBlockEntity createPress(BlockPos pos, BlockState state) {
-		return new MachineBlockEntity(ModBlockEntities.PRESS, MachineType.PRESS, false,
-				"block.brewevolution.press", pos, state);
+		return new MachineBlockEntity(ModBlockEntities.PRESS, MachineType.PRESS, pos, state);
 	}
 
 	public static void registerBlockEntities() {

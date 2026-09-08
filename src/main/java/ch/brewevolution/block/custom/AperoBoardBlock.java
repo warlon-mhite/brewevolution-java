@@ -3,6 +3,7 @@ package ch.brewevolution.block.custom;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.player.PlayerEntity;
@@ -18,7 +19,9 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.event.GameEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -30,7 +33,11 @@ import org.jetbrains.annotations.Nullable;
 public class AperoBoardBlock extends HorizontalFacingBlock {
 	public static final MapCodec<AperoBoardBlock> CODEC = createCodec(AperoBoardBlock::new);
 	public static final int MAX_SERVINGS = 4;
-	public static final IntProperty SERVINGS = IntProperty.of("servings", 0, MAX_SERVINGS);
+	/**
+	 * One-based: the board disappears with its last serving rather than leaving an empty plank
+	 * that cannot be picked up, refilled or removed for anything. Cake does the same.
+	 */
+	public static final IntProperty SERVINGS = IntProperty.of("servings", 1, MAX_SERVINGS);
 
 	private static final VoxelShape SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 2.0, 15.0);
 
@@ -68,9 +75,16 @@ public class AperoBoardBlock extends HorizontalFacingBlock {
 	}
 
 	@Override
+	protected BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState,
+			WorldAccess world, BlockPos pos, BlockPos neighborPos) {
+		return direction == Direction.DOWN && !canPlaceAt(state, world, pos)
+				? Blocks.AIR.getDefaultState()
+				: super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
+	}
+
+	@Override
 	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-		int servings = state.get(SERVINGS);
-		if (servings == 0 || !player.canConsume(false)) {
+		if (!player.canConsume(false)) {
 			return ActionResult.PASS;
 		}
 		if (world.isClient()) {
@@ -79,7 +93,13 @@ public class AperoBoardBlock extends HorizontalFacingBlock {
 
 		player.getHungerManager().add(NUTRITION, SATURATION);
 		world.playSound(null, pos, SoundEvents.ENTITY_GENERIC_EAT, SoundCategory.PLAYERS, 0.8f, 1f);
-		world.setBlockState(pos, state.with(SERVINGS, servings - 1), Block.NOTIFY_ALL);
+		world.emitGameEvent(player, GameEvent.EAT, pos);
+		int servings = state.get(SERVINGS);
+		if (servings > 1) {
+			world.setBlockState(pos, state.with(SERVINGS, servings - 1), Block.NOTIFY_ALL);
+		} else {
+			world.removeBlock(pos, false);
+		}
 		return ActionResult.SUCCESS;
 	}
 }

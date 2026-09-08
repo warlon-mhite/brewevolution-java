@@ -1,23 +1,30 @@
 package ch.brewevolution.block.custom;
 
+import ch.brewevolution.block.ModBlocks;
+import ch.brewevolution.item.ModItems;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.state.StateManager;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.ItemActionResult;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,13 +69,78 @@ public class VesselBlock extends HorizontalFacingBlock {
 		return Block.sideCoversSmallSquare(world, pos.down(), Direction.UP);
 	}
 
+	/** And they do not keep floating either, once someone mines the table out from under them. */
+	@Override
+	protected BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState,
+			WorldAccess world, BlockPos pos, BlockPos neighborPos) {
+		return direction == Direction.DOWN && !canPlaceAt(state, world, pos)
+				? Blocks.AIR.getDefaultState()
+				: super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
+	}
+
+	/**
+	 * Pouring a bottle into an empty glass sitting on the table: the glass block becomes the filled
+	 * one and the bottle spends one of its four servings, handing back an {@code empty_bottle} on
+	 * the last. This is the legacy pour, which a shapeless craft had flattened into one glass per
+	 * bottle — a quarter of the drinks the original gave you.
+	 *
+	 * <p>Sneaking passes, so a bottle can still be set down beside a glass rather than poured into
+	 * it: sneak-to-place is the rule for every vessel in the mod.
+	 */
+	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
+			PlayerEntity player, Hand hand, BlockHitResult hit) {
+		if (player.isSneaking()
+				|| !state.isOf(ModBlocks.GLASS)
+				|| !(stack.getItem() instanceof BlockItem item)
+				|| !(item.getBlock() instanceof BottleBlock bottle)
+				|| bottle.filledGlass() == null
+				|| !player.canModifyBlocks()) {
+			return super.onUseWithItem(stack, state, world, pos, player, hand, hit);
+		}
+		if (world.isClient()) {
+			return ItemActionResult.SUCCESS;
+		}
+
+		world.setBlockState(pos, bottle.filledGlass().getDefaultState().with(FACING, state.get(FACING)),
+				Block.NOTIFY_ALL);
+		world.playSound(null, pos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 0.7f, 1.1f);
+		spendServing(stack, player, hand);
+		return ItemActionResult.SUCCESS;
+	}
+
+	/** One of the bottle's four servings, tracked as durability so the slot shows what is left. */
+	private static void spendServing(ItemStack bottle, PlayerEntity player, Hand hand) {
+		if (player.isCreative()) {
+			return;
+		}
+		if (bottle.getDamage() + 1 >= bottle.getMaxDamage()) {
+			ItemStack empty = new ItemStack(ModItems.EMPTY_BOTTLE);
+			bottle.decrement(1);
+			if (bottle.isEmpty()) {
+				player.setStackInHand(hand, empty);
+			} else if (!player.giveItemStack(empty)) {
+				player.dropItem(empty, false);
+			}
+		} else {
+			bottle.setDamage(bottle.getDamage() + 1);
+		}
+	}
+
 	/**
 	 * Picking a drink back up off the table. Serving a round means setting mugs down in front of
 	 * people, and needing a pickaxe swing to take one again would make that unusable — so a
 	 * right-click hands the vessel over, the way a lectern gives its book back.
+	 *
+	 * <p>Sneaking passes instead, which is what leaves room to set a second mug down beside this
+	 * one: sneak-to-place is the rule for vessels everywhere in the mod (see
+	 * {@link ch.brewevolution.item.DrinkableBlockItem}).
 	 */
 	@Override
 	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+		if (player.isSneaking() || !player.canModifyBlocks()) {
+			return ActionResult.PASS;
+		}
 		if (world.isClient()) {
 			return ActionResult.SUCCESS;
 		}

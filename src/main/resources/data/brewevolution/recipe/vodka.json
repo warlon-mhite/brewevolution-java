@@ -18,12 +18,12 @@
       "ingredient": {
         "item": "brewevolution:empty_bottle"
       },
-      "count": 4
+      "count": 1
     }
   ],
   "result": {
     "id": "brewevolution:vodka_bottle",
-    "count": 4
+    "count": 1
   },
   "time": 72000,
   "liquid": {

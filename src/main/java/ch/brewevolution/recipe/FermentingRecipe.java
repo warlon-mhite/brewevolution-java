@@ -12,6 +12,7 @@ import net.minecraft.recipe.RecipeSerializer;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,8 +22,8 @@ import java.util.Optional;
  *
  * <p>The legacy version hard-coded these as nested {@code if} chains, each recipe written twice so
  * the two solid ingredients could be inserted in either order — 2,495 lines across two files. The
- * order-insensitivity is now the loop in {@link #matchesSolids}, and the recipes themselves are
- * JSON, which means a modpack can add a beverage without touching Java.
+ * order-insensitivity is now {@link #assignSolids}, and the recipes themselves are JSON, which
+ * means a modpack can add a beverage without touching Java.
  */
 public record FermentingRecipe(
 		MachineType machine,
@@ -38,42 +39,68 @@ public record FermentingRecipe(
 		if (input.machine() != machine) {
 			return false;
 		}
-		if (liquid.isPresent()) {
-			if (!liquid.get().test(input.liquid())) {
-				return false;
-			}
-		} else if (!input.liquid().isEmpty()) {
-			return false;
-		}
-		return matchesSolids(input.solids());
+		return matchesLiquid(input.liquid()) && assignSolids(input.solids()) != null;
 	}
 
 	/**
-	 * Order-insensitive match: each required ingredient claims one distinct slot, and no occupied
-	 * slot may be left over. With at most three inputs a greedy pass is exact — and it replaces the
-	 * mirrored branches the generated code needed for every single recipe.
+	 * Whether the liquid slot holds what this recipe wants. No {@code liquid} means the slot must be
+	 * <b>empty</b>, which is how the press crushes apples — and how a barrel stops dead with the
+	 * bucket it just handed back still sitting in there.
 	 */
-	private boolean matchesSolids(List<ItemStack> solids) {
+	public boolean matchesLiquid(ItemStack stack) {
+		if (liquid.isEmpty()) {
+			return stack.isEmpty();
+		}
+		// A bottle three-quarters poured away is not a charge of cider. Ingredients match on item
+		// alone, so without this the alambic would take a nearly empty bottle at full price.
+		return !stack.isDamaged() && liquid.get().test(stack);
+	}
+
+	/**
+	 * Which slot each ingredient takes, or {@code null} if the solids cannot satisfy the recipe.
+	 * Slots may be filled in any order, and no occupied slot may be left over — a barrel holding a
+	 * stray item is not holding a valid batch.
+	 *
+	 * <p>This is a bipartite matching, so it backtracks rather than taking the first slot that
+	 * fits: given ingredients accepting {@code {x, y}} and {@code {x}} over slots holding
+	 * {@code [x, y]}, a greedy pass claims slot 0 twice and reports no match, while the valid
+	 * assignment exists. The shipped recipes have disjoint ingredients and would not notice, but
+	 * overlapping tag ingredients are exactly what a datapack author writes.
+	 *
+	 * <p>{@link ch.brewevolution.block.entity.MachineBlockEntity} consumes the returned assignment,
+	 * so matching and crafting can never disagree about which slot paid for what.
+	 */
+	public int @Nullable [] assignSolids(List<ItemStack> solids) {
+		int[] assignment = new int[inputs.size()];
 		boolean[] claimed = new boolean[solids.size()];
-		for (CountedIngredient required : inputs) {
-			int slot = -1;
-			for (int i = 0; i < solids.size(); i++) {
-				if (!claimed[i] && required.test(solids.get(i))) {
-					slot = i;
-					break;
-				}
-			}
-			if (slot < 0) {
-				return false;
-			}
-			claimed[slot] = true;
+		if (!assign(solids, 0, assignment, claimed)) {
+			return null;
 		}
 		for (int i = 0; i < solids.size(); i++) {
 			if (!claimed[i] && !solids.get(i).isEmpty()) {
-				return false;
+				return null;
 			}
 		}
-		return true;
+		return assignment;
+	}
+
+	private boolean assign(List<ItemStack> solids, int index, int[] assignment, boolean[] claimed) {
+		if (index == inputs.size()) {
+			return true;
+		}
+		CountedIngredient required = inputs.get(index);
+		for (int slot = 0; slot < solids.size(); slot++) {
+			if (claimed[slot] || !required.test(solids.get(slot))) {
+				continue;
+			}
+			claimed[slot] = true;
+			assignment[index] = slot;
+			if (assign(solids, index + 1, assignment, claimed)) {
+				return true;
+			}
+			claimed[slot] = false;
+		}
+		return false;
 	}
 
 	@Override
