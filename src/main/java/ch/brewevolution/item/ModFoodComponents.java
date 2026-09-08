@@ -9,7 +9,7 @@ import net.minecraft.component.type.FoodComponent;
  *
  * <p>The old dried bread was configured with saturation modifiers of 3.0 and 3.5 — an order of
  * magnitude above anything in vanilla, which made a slice of stale bread a better meal than a
- * golden carrot. Those two are normalised here; every other value is the original.
+ * golden carrot. Those two are normalised here; every other value is the original's.
  */
 public class ModFoodComponents {
 	public static final FoodComponent CHEESE = new FoodComponent.Builder()
@@ -24,6 +24,11 @@ public class ModFoodComponents {
 	public static final FoodComponent MEAD = drinkFood(1, 0.1f);
 	public static final FoodComponent CIDER = drinkFood(4, 0.3f);
 	public static final FoodComponent CALVADOS = drinkFood(1, 0.1f);
+	/**
+	 * Rum, vodka, liqueur — {@code nutrition(4)}, the value the original shipped. It does blunt the
+	 * empty-stomach rule (a shot on an empty stomach part-fills it, so the next one scales lower),
+	 * but that is how the mod has always played and it is one number to change if you disagree.
+	 */
 	public static final FoodComponent SPIRIT = drinkFood(4, 0.3f);
 
 	/** A long pull from a mug or a horn. */

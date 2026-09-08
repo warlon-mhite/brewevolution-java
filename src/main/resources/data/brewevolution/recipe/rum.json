@@ -12,12 +12,12 @@
     },
     {
       "ingredient": "brewevolution:empty_bottle",
-      "count": 4
+      "count": 1
     }
   ],
   "result": {
     "id": "brewevolution:rum_bottle",
-    "count": 4
+    "count": 1
   },
   "time": 72000,
   "liquid": "minecraft:water_bucket",

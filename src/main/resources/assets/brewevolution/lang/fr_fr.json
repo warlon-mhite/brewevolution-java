@@ -39,5 +39,9 @@
   "painting.brewevolution.drunk_guy.author": "Walon Mhite",
   "painting.brewevolution.drunk_guy.title": "Drunk Guy",
   "subtitles.brewevolution.burp": "Someone burps",
-  "subtitles.brewevolution.pressing": "Press crushes"
+  "subtitles.brewevolution.pressing": "Press crushes",
+  "tag.item.brewevolution.alcoholic_drinks": "Boissons alcoolis\u00e9es",
+  "tag.item.brewevolution.distillery_fuel": "Combustible d'alambic",
+  "tag.item.brewevolution.hops": "Houblon",
+  "tag.item.brewevolution.machine_liquids": "Liquides pour machines"
 }

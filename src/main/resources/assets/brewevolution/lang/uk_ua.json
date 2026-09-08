@@ -39,5 +39,9 @@
   "painting.brewevolution.drunk_guy.author": "Walon Mhite",
   "painting.brewevolution.drunk_guy.title": "Drunk Guy",
   "subtitles.brewevolution.burp": "Someone burps",
-  "subtitles.brewevolution.pressing": "Press crushes"
+  "subtitles.brewevolution.pressing": "Press crushes",
+  "tag.item.brewevolution.alcoholic_drinks": "\u0410\u043b\u043a\u043e\u0433\u043e\u043b\u044c\u043d\u0456 \u043d\u0430\u043f\u043e\u0457",
+  "tag.item.brewevolution.distillery_fuel": "\u041f\u0430\u043b\u0438\u0432\u043e \u0434\u043b\u044f \u0434\u0438\u0441\u0442\u0438\u043b\u044f\u0442\u043e\u0440\u0430",
+  "tag.item.brewevolution.hops": "\u0425\u043c\u0456\u043b\u044c",
+  "tag.item.brewevolution.machine_liquids": "\u0420\u0456\u0434\u0438\u043d\u0438 \u0434\u043b\u044f \u043c\u0430\u0448\u0438\u043d"
 }

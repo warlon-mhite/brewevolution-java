@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "group": "driedbread",
+  "ingredient": "minecraft:bread",
+  "experience": 0.1,
+  "cookingtime": 100,
+  "result": {
+    "id": "brewevolution:dried_bread",
+    "count": 1
+  }
+}

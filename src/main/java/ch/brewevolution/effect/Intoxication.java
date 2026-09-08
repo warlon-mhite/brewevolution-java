@@ -31,14 +31,14 @@ public final class Intoxication {
 	/** Hard ceiling. Without it, a stack of liqueur is an afternoon of blindness. */
 	private static final int MAX_DURATION = 6000;
 
-	/** Below this you are merely tipsy; the effect shows but costs you nothing. */
-	private static final int DRUNK_THRESHOLD = 600;
-	/** Above this you are properly hammered. */
-	private static final int HAMMERED_THRESHOLD = 1800;
-
-	private static final float BURP_CHANCE = 0.3f;
-	/** Only the long drinks burp. A shot of vodka does not, and the legacy version agreed. */
-	private static final int BURP_MAX_STRENGTH = 15;
+	/**
+	 * Below this you are merely tipsy; the effect shows but costs you nothing. Four beers on a full
+	 * stomach, which is where the original put the line: it needed 60 alcohol points before any
+	 * penalty, and beer was worth 15.
+	 */
+	private static final int DRUNK_THRESHOLD = 2400;
+	/** Above this you are properly hammered — six beers. */
+	private static final int HAMMERED_THRESHOLD = 3600;
 
 	private Intoxication() {
 	}
@@ -54,12 +54,21 @@ public final class Intoxication {
 		int strength = stack.getOrDefault(ModComponents.ALCOHOL_STRENGTH, DEFAULT_STRENGTH);
 		apply(player, strength);
 
-		if (strength <= BURP_MAX_STRENGTH && world.getRandom().nextFloat() < BURP_CHANCE) {
+		float burpChance = stack.getOrDefault(ModComponents.BURP_CHANCE, 0f);
+		if (burpChance > 0f && world.getRandom().nextFloat() < burpChance) {
 			world.playSound(null, player.getBlockPos(), ModSounds.BURP, SoundCategory.PLAYERS, 1f, 1f);
 		}
 	}
 
-	/** Applies {@code strength} alcohol points, scaled by how full the player is. */
+	/**
+	 * Applies {@code strength} alcohol points, scaled by how full the player is.
+	 *
+	 * <p>The instance is always amplifier 0. How drunk you are is a function of what is left in the
+	 * blood, and {@link IntoxicationEffect} reads it back from the remaining duration every two
+	 * seconds — baking a tier in at the moment of drinking would hold a player at full nausea and
+	 * mining fatigue for the whole five minutes and then drop them sober off a cliff, which is not
+	 * what sobering up looks like.
+	 */
 	public static void apply(PlayerEntity player, int strength) {
 		int scaled = scaleForHunger(strength, player.getHungerManager().getFoodLevel());
 		int added = scaled * TICKS_PER_POINT;
@@ -67,8 +76,7 @@ public final class Intoxication {
 		StatusEffectInstance current = player.getStatusEffect(ModEffects.INTOXICATION);
 		int duration = Math.min(MAX_DURATION, (current == null ? 0 : current.getDuration()) + added);
 
-		player.addStatusEffect(new StatusEffectInstance(ModEffects.INTOXICATION, duration,
-				amplifierFor(duration), false, true, true));
+		player.addStatusEffect(new StatusEffectInstance(ModEffects.INTOXICATION, duration, 0, false, true, true));
 	}
 
 	/**
@@ -86,7 +94,7 @@ public final class Intoxication {
 	}
 
 	/** Tipsy (0), drunk (1), hammered (2), by how much is still in the blood. */
-	public static int amplifierFor(int duration) {
+	public static int tierFor(int duration) {
 		if (duration < DRUNK_THRESHOLD) {
 			return 0;
 		}

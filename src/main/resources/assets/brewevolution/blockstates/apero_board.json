@@ -1,20 +1,5 @@
 {
   "variants": {
-    "facing=north,servings=0": {
-      "model": "brewevolution:block/apero_board_0"
-    },
-    "facing=east,servings=0": {
-      "model": "brewevolution:block/apero_board_0",
-      "y": 90
-    },
-    "facing=south,servings=0": {
-      "model": "brewevolution:block/apero_board_0",
-      "y": 180
-    },
-    "facing=west,servings=0": {
-      "model": "brewevolution:block/apero_board_0",
-      "y": 270
-    },
     "facing=north,servings=1": {
       "model": "brewevolution:block/apero_board_1"
     },

@@ -9,11 +9,18 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 /**
- * The machine screen. Which background it draws comes from the screen title's block, so one class
- * covers all three — and the progress bar is driven by the synced property delegate rather than by
- * the thirty-one procedures the legacy version needed to pick a sprite.
+ * The machine screen. One class covers all three: the background comes from the machine type the
+ * server sent when the screen opened — it used to be picked by searching the window title's
+ * {@code toString()} for the word "alambic", which worked only for as long as
+ * {@code TranslatableTextContent} kept embedding its key there. The progress bar is driven by the
+ * synced property delegate rather than by the thirty-one procedures the legacy version needed to
+ * pick a sprite.
  */
 public class MachineScreen extends HandledScreen<MachineScreenHandler> {
+	private static final Identifier BARREL_BACKGROUND = Brewevolution.id("textures/gui/beer_barrel.png");
+	private static final Identifier ALAMBIC_BACKGROUND = Brewevolution.id("textures/gui/alambic.png");
+	private static final Identifier PRESS_BACKGROUND = Brewevolution.id("textures/gui/press.png");
+
 	private static final Identifier ARROW = Brewevolution.id("textures/gui/arrow_progress.png");
 	private static final Identifier FLAME = Brewevolution.id("textures/gui/flame_progress.png");
 
@@ -26,19 +33,11 @@ public class MachineScreen extends HandledScreen<MachineScreenHandler> {
 
 	public MachineScreen(MachineScreenHandler handler, PlayerInventory inventory, Text title) {
 		super(handler, inventory, title);
-		this.background = backgroundFor(title);
-	}
-
-	/** The title is the machine's own translation key, which tells us which panel to draw. */
-	private static Identifier backgroundFor(Text title) {
-		String key = title.getContent().toString();
-		if (key.contains("alambic")) {
-			return Brewevolution.id("textures/gui/alambic.png");
-		}
-		if (key.contains("press")) {
-			return Brewevolution.id("textures/gui/press.png");
-		}
-		return Brewevolution.id("textures/gui/beer_barrel.png");
+		this.background = switch (handler.getMachine()) {
+			case ALAMBIC -> ALAMBIC_BACKGROUND;
+			case PRESS -> PRESS_BACKGROUND;
+			case BEER_BARREL -> BARREL_BACKGROUND;
+		};
 	}
 
 	@Override
@@ -65,6 +64,7 @@ public class MachineScreen extends HandledScreen<MachineScreenHandler> {
 		}
 	}
 
+	/** {@code HandledScreen.render} does not draw slot tooltips; every vanilla screen adds this. */
 	@Override
 	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
 		super.render(context, mouseX, mouseY, delta);

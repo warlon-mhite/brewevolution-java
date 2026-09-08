@@ -18,6 +18,14 @@ public class ModComponents {
 	public static final ComponentType<Integer> ALCOHOL_STRENGTH =
 			register("alcohol_strength", builder -> builder.codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT));
 
+	/**
+	 * How often drinking this burps, 0–1. Absent means never: the original burped on beer (35%) and
+	 * cider (10%) and on nothing else, which a strength threshold could not express — kvass is as
+	 * weak as beer is strong and burped in neither direction.
+	 */
+	public static final ComponentType<Float> BURP_CHANCE =
+			register("burp_chance", builder -> builder.codec(Codec.FLOAT).packetCodec(PacketCodecs.FLOAT));
+
 	private static <T> ComponentType<T> register(String name, UnaryOperator<ComponentType.Builder<T>> op) {
 		return Registry.register(Registries.DATA_COMPONENT_TYPE, Brewevolution.id(name),
 				op.apply(ComponentType.builder()).build());

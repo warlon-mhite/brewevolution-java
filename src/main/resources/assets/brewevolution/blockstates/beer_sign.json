@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,hanging=false": {
       "model": "brewevolution:block/beer_sign"
     },
-    "facing=east": {
+    "facing=east,hanging=false": {
       "model": "brewevolution:block/beer_sign",
       "y": 90
     },
-    "facing=south": {
+    "facing=south,hanging=false": {
       "model": "brewevolution:block/beer_sign",
       "y": 180
     },
-    "facing=west": {
+    "facing=west,hanging=false": {
       "model": "brewevolution:block/beer_sign",
+      "y": 270
+    },
+    "facing=north,hanging=true": {
+      "model": "brewevolution:block/beer_sign_hanging"
+    },
+    "facing=east,hanging=true": {
+      "model": "brewevolution:block/beer_sign_hanging",
+      "y": 90
+    },
+    "facing=south,hanging=true": {
+      "model": "brewevolution:block/beer_sign_hanging",
+      "y": 180
+    },
+    "facing=west,hanging=true": {
+      "model": "brewevolution:block/beer_sign_hanging",
       "y": 270
     }
   }

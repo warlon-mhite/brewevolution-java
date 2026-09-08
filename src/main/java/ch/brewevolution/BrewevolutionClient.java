@@ -5,6 +5,7 @@ import ch.brewevolution.screen.MachineScreen;
 import ch.brewevolution.screen.ModScreenHandlers;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
+import net.minecraft.block.Block;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.render.BlockRenderLayer;
 
@@ -19,7 +20,7 @@ public class BrewevolutionClient implements ClientModInitializer {
 
 		// Glassware and the crop are see-through; without a cutout layer they render opaque.
 		BlockRenderLayerMap.putBlock(ModBlocks.HOPS_CROP, BlockRenderLayer.CUTOUT);
-		for (var block : new net.minecraft.block.Block[]{
+		for (Block block : new Block[]{
 				ModBlocks.MUG, ModBlocks.GLASS, ModBlocks.BEER_MUG, ModBlocks.KVASS_MUG, ModBlocks.MEAD_HORN,
 				ModBlocks.CIDER_GLASS, ModBlocks.CALVADOS_GLASS, ModBlocks.RUM_GLASS, ModBlocks.VODKA_GLASS,
 				ModBlocks.LIQUEUR_GLASS, ModBlocks.CIDER_BOTTLE, ModBlocks.CALVADOS_BOTTLE, ModBlocks.RUM_BOTTLE,

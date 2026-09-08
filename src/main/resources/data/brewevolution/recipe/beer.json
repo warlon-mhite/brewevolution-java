@@ -3,8 +3,8 @@
   "machine": "beer_barrel",
   "inputs": [
     {
-      "ingredient": "brewevolution:hops",
-      "count": 4
+      "ingredient": "#brewevolution:hops",
+      "count": 16
     },
     {
       "ingredient": "minecraft:wheat",

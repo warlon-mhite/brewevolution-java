@@ -3,14 +3,17 @@
   "machine": "press",
   "inputs": [
     {
-      "ingredient": "brewevolution:crushed_apple",
-      "count": 4
+      "ingredient": "minecraft:apple",
+      "count": 16
+    },
+    {
+      "ingredient": "minecraft:bucket",
+      "count": 1
     }
   ],
   "result": {
     "id": "brewevolution:apple_juice_bucket",
     "count": 1
   },
-  "time": 80,
-  "liquid": "minecraft:bucket"
+  "time": 80
 }

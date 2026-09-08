@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "group": "slicedriedbread",
-  "ingredient": "brewevolution:dried_bread",
-  "result": {
-    "id": "brewevolution:dried_bread_slice",
-    "count": 3
-  }
-}

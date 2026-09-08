@@ -1,11 +1,9 @@
 {
-  "type": "minecraft:smelting",
-  "group": "driedbread",
-  "ingredient": "minecraft:bread",
-  "experience": 0.1,
-  "cookingtime": 100,
+  "type": "minecraft:stonecutting",
+  "group": "slicedriedbread",
+  "ingredient": "brewevolution:dried_bread",
   "result": {
-    "id": "brewevolution:dried_bread",
-    "count": 1
+    "id": "brewevolution:dried_bread_slice",
+    "count": 3
   }
 }

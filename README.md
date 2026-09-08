@@ -19,14 +19,20 @@ number of targets.
 Develop on `main` and cherry-pick back. The two branches diverge in registration, food components,
 block-entity persistence, the `Recipe` interface and client rendering — 1.21.1 predates both the
 consumable-component rework (1.21.2) and the storage API (1.21.6). The `1.21.1` commit message
-lists every difference.
+lists every difference. **Diff the branches after every fix**: a bug fixed here is not fixed there.
 
 ```
 ./gradlew build      # jar in build/libs, named brewevolution-<ver>+<mcver>.jar
 ./gradlew runClient
-./gradlew runDatagen # boots the game far enough to prove every registration works
+./gradlew runServer  # boots a dedicated server: the cheapest proof every registration works
 python3 tools/check_assets.py   # resolves every resource reference; run before committing
 ```
+
+There is no `runDatagen`. Every model here is hand-authored geometry inherited from the MCreator
+workspace, which no provider can express, so the blockstates, models, loot tables and recipes are
+maintained as JSON and `tools/check_assets.py` is what keeps them honest — it resolves every
+reference, flags textures nothing points at, and checks the recipes against the tags the machines
+route by.
 
 ## Integrating with this mod
 
@@ -35,14 +41,14 @@ Neither hook needs a compile-time dependency on Brewevolution — a datapack is 
 **Make your drink intoxicating.** Add its item to `#brewevolution:alcoholic_drinks`:
 
 ```json
-// data/yourmod/tags/item/... no — put it in ours:
 // data/brewevolution/tags/item/alcoholic_drinks.json
 { "replace": false, "values": ["yourmod:elderflower_wine"] }
 ```
 
 How hard it hits comes from the `brewevolution:alcohol_strength` component on the item (an int,
 roughly 5 for a small beer and 28 for a liqueur); items without it use 15. Intoxication scales with
-how full the player is, caps at five minutes, and is cleared by milk like any other effect.
+how full the player is, caps at five minutes, decays down through its tiers as you sober up, and is
+cleared by milk like any other effect.
 
 **Add a beverage.** Recipes for all three machines are data, of type `brewevolution:fermenting`:
 
@@ -53,24 +59,31 @@ how full the player is, caps at five minutes, and is cleared by milk like any ot
   "inputs": [
     { "ingredient": "yourmod:elderflower", "count": 6 },
     { "ingredient": "minecraft:sugar", "count": 1 },
-    { "ingredient": "brewevolution:glass", "count": 1 }
+    { "ingredient": "brewevolution:glass", "count": 4 }
   ],
   "liquid": "minecraft:water_bucket",
-  "result": { "id": "yourmod:elderflower_wine", "count": 1 },
+  "result": { "id": "yourmod:elderflower_wine", "count": 4 },
   "container": { "id": "minecraft:bucket", "count": 1 },
-  "time": 6000
+  "time": 18000
 }
 ```
 
-`machine` is `beer_barrel`, `alambic` or `press`. Solid inputs match in any slot order. `liquid`
-and `container` are optional — the press uses neither for crushing apples. `time` is in ticks; the
-shipped beverages take 4,000–9,600.
+`machine` is `beer_barrel`, `alambic` or `press`. There are three solid slots and they match in any
+order. `liquid` and `container` are optional, and absent `liquid` means the liquid slot must be
+*empty* — that is how the press crushes apples. A part-poured bottle never matches a `liquid`: the
+machines want a full container. `time` is in ticks; the shipped beverages take 12,000–72,000.
+
+If you give a recipe a `liquid`, add that item to `#brewevolution:machine_liquids` as well. The
+machines route hopper input by that tag: liquids to the liquid slot, fuel to the fuel slot,
+everything else to the ingredient slots. A liquid outside the tag still works when a player loads
+it by hand, but no hopper will ever put it there.
 
 On 1.21.1, ingredients are `{ "item": "..." }` objects rather than plain strings.
 
-**Other tags worth knowing:** `#brewevolution:distillery_fuel` (what the alambic burns),
-`#brewevolution:drinking_vessels`, `#brewevolution:empty_vessels`, `#brewevolution:hops`,
-`#brewevolution:machines`. Hops is also in `#c:crops` and its seeds in `#c:seeds`.
+**Other tags:** `#brewevolution:distillery_fuel` (what the alambic burns),
+`#brewevolution:machine_liquids`, `#brewevolution:hops` (the beer recipe reads this one, so another
+mod's hops brews beer), and the block tag `#brewevolution:machines`. Hops is also in `#c:crops` and
+its seeds in `#c:seeds`.
 
 ## How a batch works
 
@@ -78,20 +91,53 @@ Load the ingredients *and the vessels* — a barrel brewing beer takes four hops
 bucket and four mugs, and hands back four mugs of beer plus the empty bucket. A batch serves a
 round; you are running a tavern, not filling one glass at a time.
 
-Brewing takes 15 minutes and distilling 60, which is what the mod has always advertised. Both live
-in the recipe JSON. Distilling burns one blaze powder per 15 minutes, so four per batch.
+Brewing takes 15 minutes (18,000 ticks) and distilling 60 (72,000), the times the mod has always
+advertised. Two beverages are quicker: kvass runs 12,000 and calvados and liqueur 36,000, because
+each is a second pass over something already fermented. Distilling burns **one blaze powder per
+batch**, which is what the original charged per bottle. Blaze *rods* are not fuel — one rod crafts
+into two powder, so burning rods directly would have made crafting them first a free doubling.
 
-Cider is the one beverage that comes in two forms depending on what you load: glasses give you
-glasses, empty bottles give you bottles. Calvados distils a bottle of cider, so the bottled recipe
-is what starts that chain.
+Ingredient prices are the original's: four hops to a beer, four crushed apples to a cider, sixteen
+baked potatoes or sixteen molasses to a bottle of spirit, thirty-two sweet berries to a liqueur.
+A barrel serves four at a time, so it takes sixteen hops to fill four mugs.
 
-Hops seeds drop from grass at 10%, the same way wheat seeds do. Bone meal does not work on hops.
+The liquid slot holds one bucket or bottle at a time, and the machine hands the empty container
+back into it when the batch finishes. Take it out (a hopper underneath will) before the next batch.
+
+**Bottles pour four glasses.** Spirits and cider come out of the machines bottled, never in a glass.
+Set an empty glass on a table and right-click it with a full bottle: the glass fills, the bottle
+spends one of its four servings — the durability bar shows what is left — and the fourth pour hands
+back an empty bottle. This is the only way to fill a glass, and it is where most of the drinks in a
+bottle actually come from. Calvados distils a bottle of cider, so cider is what starts that chain.
+
+The press has two recipes and picks between them by whether you gave it a bucket: four apples become
+one crushed apple, and sixteen apples with a bucket become apple juice. The original produced both
+from one cycle; one output slot cannot hand back two things, so the halves are priced separately at
+the same rate.
+
+Hops seeds drop from grass and tall grass at 10%, minus shearing and minus explosions, the way wheat
+seeds do. Ferns give nothing. Bone meal does not work on hops.
+
+The tavern sign comes two ways, as it always has: put something above it and it hangs centred in the
+block; leave the space above it clear and it mounts flat against the wall behind.
+
+**Drinking.** Right-click drinks; **sneak**-right-click sets the vessel down on a table (and sneak
+also lets you place a bottle beside a glass instead of pouring into it). That is
+the opposite of vanilla cake, on purpose: a `BlockItem` places first and drinks only if placement
+was refused, so aiming anywhere placeable — the floor, a table, a wall — would put the mug down
+instead of drinking it. Right-clicking a vessel that is already on a table picks it back up.
 
 ## Notes
 
-Machines run like a furnace — no start button, so there is no packet to forge — tick server-side
-only, cache their recipe lookup against inventory changes, and expose a sided inventory so hoppers
-feed the inputs and pull only from the output.
+Machines run like a furnace: no start button, so there is no packet to forge. They tick server-side
+only, cache their recipe lookup through the same one-entry `MatchGetter` vanilla furnaces use, and
+expose a sided inventory so hoppers feed the inputs from the sides and take the drinks — and the
+spent containers — from underneath.
 
-Distilling took 72,000 ticks (a real hour) per batch in the legacy version and takes 9,600 here;
-brewing went from 18,000 to 6,000. Both numbers live in the recipe JSON if you want them back.
+Progress crosses the wire as permille, not as a tick count. A property delegate is a signed short,
+so a 72,000-tick distillation would arrive as 6,464 and a 36,000-tick one as −29,536.
+
+**Known cost, not yet paid:** the hops crop models are inherited MCreator geometry — 66 cuboids at
+stage 7 against vanilla wheat's two crossed planes — and `hops_crop.png` is 128×128 for a 16×16
+crop. A large hops farm is by a wide margin this mod's biggest client-side cost. Fixing it is an
+art decision, not a code one.

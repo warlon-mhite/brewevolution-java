@@ -9,8 +9,8 @@ import net.minecraft.server.world.ServerWorld;
 
 /**
  * Being drunk. The penalties are re-applied in short bursts rather than granted in one long dose,
- * so they fade as the intoxication itself decays — and so a player who sobers up stops suffering
- * immediately instead of sitting out a three-minute unluck timer.
+ * and the tier is recomputed from what is left in the blood on every burst — so a player sobers
+ * down through hammered and drunk into tipsy, and stops suffering the moment they cross back.
  */
 public class IntoxicationEffect extends StatusEffect {
 	/** Refresh interval. Once every two seconds is plenty and keeps this off the hot path. */
@@ -24,18 +24,22 @@ public class IntoxicationEffect extends StatusEffect {
 
 	@Override
 	public boolean applyUpdateEffect(ServerWorld world, LivingEntity entity, int amplifier) {
-		if (amplifier >= 1) {
+		StatusEffectInstance self = entity.getStatusEffect(ModEffects.INTOXICATION);
+		int tier = self == null ? 0 : Intoxication.tierFor(self.getDuration());
+
+		if (tier >= 1) {
 			entity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, PENALTY_DURATION, 0, true, false));
 		}
-		if (amplifier >= 2) {
+		if (tier >= 2) {
 			entity.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, PENALTY_DURATION, 0, true, false));
 			entity.addStatusEffect(new StatusEffectInstance(StatusEffects.UNLUCK, PENALTY_DURATION, 0, true, false));
 		}
 		return true;
 	}
 
+	/** {@code duration} is what remains, which is exactly what decides the tier. */
 	@Override
 	public boolean canApplyUpdateEffect(int duration, int amplifier) {
-		return amplifier >= 1 && duration % INTERVAL == 0;
+		return duration % INTERVAL == 0 && Intoxication.tierFor(duration) >= 1;
 	}
 }
