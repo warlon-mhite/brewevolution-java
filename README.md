@@ -3,8 +3,7 @@
 Grow hops, ferment beer, cider, mead and kvass in the beer barrel, distil vodka, rum, liqueur and
 calvados in the alambic, and deal with the consequences.
 
-This is a rewrite of the Forge 1.17.1 MCreator mod that lives in `../MCreator-old-version/`. What
-the old version did, and what was wrong with it, is documented in `../okf/`.
+This is a rewrite of the original Brewevolution 0.2.1, an MCreator mod for Forge.
 
 ## Branches
 
