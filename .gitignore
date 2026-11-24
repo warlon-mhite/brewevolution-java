@@ -23,10 +23,3 @@ bin/
 
 # macOS
 .DS_Store
-
-# Legacy MCreator build output (kept out of the port's history)
-MCreator-old-version/build/
-MCreator-old-version/run/
-MCreator-old-version/.gradle/
-MCreator-old-version/.mcreator/gradleCache/
-MCreator-old-version/.mcreator/generatorGradleCache/
