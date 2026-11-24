@@ -1,0 +1,7 @@
+{
+  "parent": "brewevolution:custom/bouteille_liqueur",
+  "textures": {
+    "1": "brewevolution:blocks/texture_liqueur",
+    "particle": "brewevolution:items/empty_bottle"
+  }
+}

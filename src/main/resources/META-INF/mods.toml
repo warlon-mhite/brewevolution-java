@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[37,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="brewevolution"
+version="0.2.1"
+displayName="Brewevolution"
+credits="Thanks to our friends :)"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/brewevolution"
+updateJSONURL="https://www.1aville.ch/brewevolution-update.JSON"
+logoFile="logo.png"
+authors="Walon Mhite, Eusfred"
+description='''
+Harvest hops and brew beers inside Minecraft Java with a Vanilla look & feel.el.
+'''
+
+[[dependencies.brewevolution]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.17.1]"
+    ordering="NONE"
+    side="BOTH"
+
+
+
+

@@ -1,0 +1,8 @@
+{
+  "parent": "brewevolution:custom/cidre",
+  "textures": {
+    "all": "brewevolution:blocks/texture_cidre_tranparent",
+    "particle": "brewevolution:blocks/texture_cidre_tranparent",
+    "1": "brewevolution:blocks/texture_cidre_tranparent"
+  }
+}

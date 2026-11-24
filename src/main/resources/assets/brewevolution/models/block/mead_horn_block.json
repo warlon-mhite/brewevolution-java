@@ -1,0 +1,8 @@
+{
+  "parent": "brewevolution:custom/hydromel_horn_pose",
+  "textures": {
+    "all": "brewevolution:blocks/horn",
+    "particle": "brewevolution:blocks/horn",
+    "1": "brewevolution:blocks/horn"
+  }
+}

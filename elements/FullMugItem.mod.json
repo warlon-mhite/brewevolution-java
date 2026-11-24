@@ -1,0 +1,32 @@
+{
+  "_fv": 24,
+  "_type": "food",
+  "definition": {
+    "renderType": 1,
+    "texture": "full_mug_item",
+    "customModelName": "chope_rempli:default",
+    "name": "Beer mug",
+    "rarity": "COMMON",
+    "specialInfo": [],
+    "creativeTab": {
+      "value": "CUSTOM:BrewevolutionCreativeTab"
+    },
+    "stackSize": 1,
+    "nutritionalValue": 1,
+    "saturation": 0.2,
+    "eatingSpeed": 32,
+    "resultItem": {
+      "value": "CUSTOM:EmptyMug"
+    },
+    "forDogs": false,
+    "isAlwaysEdible": true,
+    "animation": "drink",
+    "hasGlow": false,
+    "onRightClickedOnBlock": {
+      "name": "PlacingFullMug"
+    },
+    "onEaten": {
+      "name": "Drinking"
+    }
+  }
+}

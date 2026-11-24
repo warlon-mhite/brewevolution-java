@@ -1,0 +1,8 @@
+{
+  "parent": "brewevolution:custom/hops_crop_stage_7",
+  "textures": {
+    "all": "brewevolution:blocks/hops_crop_texture_stage_7",
+    "particle": "brewevolution:blocks/hops_crop_texture_stage_7",
+    "5": "brewevolution:blocks/hops_crop_texture_stage_7"
+  }
+}

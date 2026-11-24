@@ -1,0 +1,10 @@
+{
+  "mappings": {
+    "default": {
+      "map": {
+        "6": "hops_crop_texture_stage_0-6"
+      },
+      "name": "default"
+    }
+  }
+}

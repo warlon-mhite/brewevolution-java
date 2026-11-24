@@ -1,0 +1,10 @@
+{
+  "mappings": {
+    "default": {
+      "map": {
+        "2": "texture_verre_cidre"
+      },
+      "name": "default"
+    }
+  }
+}

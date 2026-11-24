@@ -1,0 +1,26 @@
+{
+  "_fv": 24,
+  "_type": "food",
+  "definition": {
+    "renderType": 0,
+    "texture": "pain_sec",
+    "customModelName": "Normal",
+    "name": "Slice of dried bread",
+    "rarity": "COMMON",
+    "specialInfo": [],
+    "creativeTab": {
+      "value": "CUSTOM:BrewevolutionCreativeTab"
+    },
+    "stackSize": 64,
+    "nutritionalValue": 1,
+    "saturation": 3.0,
+    "eatingSpeed": 48,
+    "resultItem": {
+      "value": ""
+    },
+    "forDogs": false,
+    "isAlwaysEdible": false,
+    "animation": "eat",
+    "hasGlow": false
+  }
+}

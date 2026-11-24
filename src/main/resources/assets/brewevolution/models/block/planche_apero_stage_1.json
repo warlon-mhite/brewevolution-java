@@ -1,0 +1,8 @@
+{
+  "parent": "brewevolution:custom/planche_apero3-4",
+  "textures": {
+    "all": "brewevolution:blocks/texture_planche",
+    "particle": "brewevolution:blocks/texture_planche",
+    "4": "brewevolution:blocks/texture_planche"
+  }
+}

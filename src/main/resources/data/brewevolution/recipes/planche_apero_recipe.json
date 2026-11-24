@@ -1,0 +1,23 @@
+{
+  "group": "apero",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "01",
+    "2 "
+  ],
+  "key": {
+    "0": {
+      "item": "brewevolution:cheese"
+    },
+    "1": {
+      "item": "minecraft:beef"
+    },
+    "2": {
+      "item": "minecraft:oak_slab"
+    }
+  },
+  "result": {
+    "item": "brewevolution:planche_apero",
+    "count": 1
+  }
+}

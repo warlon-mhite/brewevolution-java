@@ -1,0 +1,23 @@
+{
+  "group": "barrel",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "0 ",
+    "23"
+  ],
+  "key": {
+    "0": {
+      "item": "brewevolution:hops"
+    },
+    "2": {
+      "item": "minecraft:barrel"
+    },
+    "3": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "brewevolution:beer_barrel",
+    "count": 1
+  }
+}

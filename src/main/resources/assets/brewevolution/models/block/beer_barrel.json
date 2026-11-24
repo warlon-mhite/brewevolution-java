@@ -1,0 +1,8 @@
+{
+  "parent": "brewevolution:custom/fut_v3",
+  "textures": {
+    "all": "brewevolution:blocks/fut_texture_v3",
+    "particle": "brewevolution:blocks/fut_texture_v3",
+    "7": "brewevolution:blocks/fut_texture_v3"
+  }
+}

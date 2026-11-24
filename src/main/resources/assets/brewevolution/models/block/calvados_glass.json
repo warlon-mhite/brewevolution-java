@@ -1,0 +1,8 @@
+{
+  "parent": "brewevolution:custom/verre-calvados",
+  "textures": {
+    "all": "brewevolution:blocks/texture_verre_calvados",
+    "particle": "brewevolution:blocks/texture_verre_calvados",
+    "2": "brewevolution:blocks/texture_verre_rhum"
+  }
+}

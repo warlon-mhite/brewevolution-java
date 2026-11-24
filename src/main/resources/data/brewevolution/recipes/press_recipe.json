@@ -1,0 +1,27 @@
+{
+  "group": "press",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "01",
+    "2 ",
+    "4 "
+  ],
+  "key": {
+    "0": {
+      "item": "minecraft:iron_bars"
+    },
+    "1": {
+      "item": "minecraft:iron_bars"
+    },
+    "2": {
+      "item": "minecraft:heavy_weighted_pressure_plate"
+    },
+    "4": {
+      "item": "minecraft:barrel"
+    }
+  },
+  "result": {
+    "item": "brewevolution:press",
+    "count": 1
+  }
+}

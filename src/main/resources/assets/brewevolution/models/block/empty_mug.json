@@ -1,0 +1,8 @@
+{
+  "parent": "brewevolution:custom/chope_vide",
+  "textures": {
+    "all": "brewevolution:blocks/texture-chope",
+    "particle": "brewevolution:blocks/texture-chope",
+    "2": "brewevolution:blocks/texture-chope"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "_fv": 24,
+  "_type": "recipe",
+  "definition": {
+    "recipeType": "Stone cutting",
+    "xpReward": 0.0,
+    "cookingTime": 200,
+    "recipeRetstackSize": 3,
+    "group": "slicedriedbread",
+    "recipeShapeless": false,
+    "stoneCuttingInputStack": {
+      "value": "CUSTOM:FullDriedBread"
+    },
+    "stoneCuttingReturnStack": {
+      "value": "CUSTOM:DriedBread"
+    },
+    "name": "slife_of_dried_bread_recipe",
+    "namespace": "mod"
+  }
+}

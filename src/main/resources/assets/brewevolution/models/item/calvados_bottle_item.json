@@ -1,0 +1,7 @@
+{
+  "parent": "brewevolution:custom/calvados",
+  "textures": {
+    "2": "brewevolution:blocks/calvados",
+    "particle": "brewevolution:items/empty_bottle"
+  }
+}

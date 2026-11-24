@@ -1,0 +1,379 @@
+{
+  "_fv": 24,
+  "_type": "gui",
+  "definition": {
+    "type": 1,
+    "width": 176,
+    "height": 166,
+    "inventoryOffsetX": 0,
+    "inventoryOffsetY": 0,
+    "renderBgLayer": true,
+    "doesPauseGame": false,
+    "components": [
+      {
+        "type": "label",
+        "data": {
+          "text": "Distiller",
+          "color": {
+            "value": -12829636,
+            "falpha": 0.0
+          },
+          "name": "Distiller",
+          "x": 131,
+          "y": 45
+        }
+      },
+      {
+        "type": "inputslot",
+        "data": {
+          "inputLimit": {
+            "value": "Items.BLAZE_POWDER"
+          },
+          "id": 0,
+          "disableStackInteraction": false,
+          "dropItemsWhenNotBound": true,
+          "name": "Slot #0",
+          "x": 158,
+          "y": 97
+        }
+      },
+      {
+        "type": "inputslot",
+        "data": {
+          "inputLimit": {
+            "value": ""
+          },
+          "id": 1,
+          "disableStackInteraction": false,
+          "dropItemsWhenNotBound": true,
+          "name": "Slot #1",
+          "x": 204,
+          "y": 74
+        }
+      },
+      {
+        "type": "inputslot",
+        "data": {
+          "inputLimit": {
+            "value": ""
+          },
+          "id": 2,
+          "disableStackInteraction": false,
+          "dropItemsWhenNotBound": true,
+          "name": "Slot #2",
+          "x": 158,
+          "y": 63
+        }
+      },
+      {
+        "type": "inputslot",
+        "data": {
+          "inputLimit": {
+            "value": ""
+          },
+          "id": 3,
+          "disableStackInteraction": false,
+          "dropItemsWhenNotBound": true,
+          "name": "Slot #3",
+          "x": 204,
+          "y": 94
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "water_bucket-gray.png",
+          "use1Xscale": false,
+          "name": "water_bucket-gray.png",
+          "x": 205,
+          "y": 92
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "gauche.png",
+          "use1Xscale": true,
+          "name": "gauche.png",
+          "x": 142,
+          "y": 47
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "milieu.png",
+          "use1Xscale": true,
+          "name": "milieu.png",
+          "x": 175,
+          "y": 74
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "droite.png",
+          "use1Xscale": true,
+          "name": "droite.png",
+          "x": 199,
+          "y": 68
+        }
+      },
+      {
+        "type": "button",
+        "data": {
+          "text": "Distill",
+          "onClick": {
+            "name": "Distilling"
+          },
+          "width": 55,
+          "height": 20,
+          "name": "Distill",
+          "x": 239,
+          "y": 93
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "0.png",
+          "use1Xscale": true,
+          "name": "0.png",
+          "x": 132,
+          "y": 73
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "1.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistillingProgress0"
+          },
+          "name": "1.png",
+          "x": 132,
+          "y": 73
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "2.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistillingProgress1"
+          },
+          "name": "2.png",
+          "x": 132,
+          "y": 73
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "3.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistillingProgress2"
+          },
+          "name": "3.png",
+          "x": 132,
+          "y": 73
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "4.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistillingProgress3"
+          },
+          "name": "4.png",
+          "x": 132,
+          "y": 73
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "5.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistillingProgress4"
+          },
+          "name": "5.png",
+          "x": 132,
+          "y": 73
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "6.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistillingProgress5"
+          },
+          "name": "6.png",
+          "x": 132,
+          "y": 73
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "7.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistillingProgress6"
+          },
+          "name": "7.png",
+          "x": 132,
+          "y": 73
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "8.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistillingProgress7"
+          },
+          "name": "8.png",
+          "x": 132,
+          "y": 73
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "9.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistillingProgress8"
+          },
+          "name": "9.png",
+          "x": 132,
+          "y": 73
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "10.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistillingProgress9"
+          },
+          "name": "10.png",
+          "x": 132,
+          "y": 73
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "blaze1.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistilFuel1"
+          },
+          "name": "blaze1.png",
+          "x": 164,
+          "y": 80
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "blaze2.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistilFuel2"
+          },
+          "name": "blaze2.png",
+          "x": 164,
+          "y": 80
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "bnwblazepowder.png",
+          "use1Xscale": false,
+          "name": "bnwblazepowder.png",
+          "x": 159,
+          "y": 97
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "blaze3.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistilFuel3"
+          },
+          "name": "blaze3.png",
+          "x": 164,
+          "y": 80
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "blaze4.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "DistilFuelState4"
+          },
+          "name": "blaze4.png",
+          "x": 164,
+          "y": 80
+        }
+      },
+      {
+        "type": "label",
+        "data": {
+          "text": "<BNBT:text:BeverageType> :",
+          "color": {
+            "value": -12829636,
+            "falpha": 0.0
+          },
+          "displayCondition": {
+            "name": "DistilCondition"
+          },
+          "name": "<BNBT:text:BeverageType> :",
+          "x": 183,
+          "y": 61
+        }
+      },
+      {
+        "type": "label",
+        "data": {
+          "text": "<BNBT:number:numberofbeverages>",
+          "color": {
+            "value": -12829636,
+            "falpha": 0.0
+          },
+          "displayCondition": {
+            "name": "DistilCondition"
+          },
+          "name": "<BNBT:number:numberofbeverages>",
+          "x": 227,
+          "y": 61
+        }
+      }
+    ],
+    "gridSettings": {
+      "sx": 18,
+      "sy": 18,
+      "ox": 11,
+      "oy": 15,
+      "snapOnGrid": false
+    }
+  }
+}

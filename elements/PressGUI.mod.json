@@ -1,0 +1,248 @@
+{
+  "_fv": 24,
+  "_type": "gui",
+  "definition": {
+    "type": 1,
+    "width": 176,
+    "height": 166,
+    "inventoryOffsetX": 0,
+    "inventoryOffsetY": 0,
+    "renderBgLayer": true,
+    "doesPauseGame": false,
+    "components": [
+      {
+        "type": "inputslot",
+        "data": {
+          "inputLimit": {
+            "value": "Items.APPLE"
+          },
+          "id": 0,
+          "disableStackInteraction": false,
+          "dropItemsWhenNotBound": true,
+          "name": "Slot #0",
+          "x": 204,
+          "y": 88
+        }
+      },
+      {
+        "type": "outputslot",
+        "data": {
+          "id": 2,
+          "disableStackInteraction": false,
+          "dropItemsWhenNotBound": false,
+          "name": "Slot #2",
+          "x": 258,
+          "y": 89
+        }
+      },
+      {
+        "type": "label",
+        "data": {
+          "text": "Press",
+          "color": {
+            "value": -12829636,
+            "falpha": 0.0
+          },
+          "name": "Press",
+          "x": 132,
+          "y": 45
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "pressoir_gui_solo.png",
+          "use1Xscale": true,
+          "name": "pressoir_gui_solo.png",
+          "x": 191,
+          "y": 53
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "p0.png",
+          "use1Xscale": true,
+          "name": "p0.png",
+          "x": 169,
+          "y": 78
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "p1.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "PressingProgress"
+          },
+          "name": "p1.png",
+          "x": 169,
+          "y": 78
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "p2.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "PressingProgress2"
+          },
+          "name": "p2.png",
+          "x": 169,
+          "y": 78
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "p3.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "PressingProgress3"
+          },
+          "name": "p3.png",
+          "x": 169,
+          "y": 78
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "p4.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "PressingProgress4"
+          },
+          "name": "p4.png",
+          "x": 169,
+          "y": 78
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "p5.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "PressingProgress5"
+          },
+          "name": "p5.png",
+          "x": 169,
+          "y": 78
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "p6.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "PressingProgress6"
+          },
+          "name": "p6.png",
+          "x": 169,
+          "y": 78
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "p7.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "PressingProgress7"
+          },
+          "name": "p7.png",
+          "x": 169,
+          "y": 78
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "p8.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "PressingProgress8"
+          },
+          "name": "p8.png",
+          "x": 169,
+          "y": 78
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "p9.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "PressingProgress9"
+          },
+          "name": "p9.png",
+          "x": 169,
+          "y": 78
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "p10.png",
+          "use1Xscale": true,
+          "displayCondition": {
+            "name": "PressingProgress10"
+          },
+          "name": "p10.png",
+          "x": 169,
+          "y": 78
+        }
+      },
+      {
+        "type": "button",
+        "data": {
+          "text": "Press",
+          "onClick": {
+            "name": "Pressing"
+          },
+          "width": 50,
+          "height": 20,
+          "name": "Press",
+          "x": 240,
+          "y": 55
+        }
+      },
+      {
+        "type": "inputslot",
+        "data": {
+          "inputLimit": {
+            "value": ""
+          },
+          "id": 1,
+          "disableStackInteraction": false,
+          "dropItemsWhenNotBound": false,
+          "name": "Slot #1",
+          "x": 240,
+          "y": 89
+        }
+      },
+      {
+        "type": "image",
+        "data": {
+          "image": "bucket.png",
+          "use1Xscale": false,
+          "name": "bucket.png",
+          "x": 241,
+          "y": 90
+        }
+      }
+    ],
+    "gridSettings": {
+      "sx": 18,
+      "sy": 18,
+      "ox": 11,
+      "oy": 15,
+      "snapOnGrid": false
+    }
+  }
+}

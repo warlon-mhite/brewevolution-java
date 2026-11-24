@@ -1,0 +1,32 @@
+{
+  "_fv": 24,
+  "_type": "food",
+  "definition": {
+    "renderType": 1,
+    "texture": "full_mug_item",
+    "customModelName": "verre-vodka:default",
+    "name": "Glass of vodka",
+    "rarity": "COMMON",
+    "specialInfo": [],
+    "creativeTab": {
+      "value": "CUSTOM:BrewevolutionCreativeTab"
+    },
+    "stackSize": 1,
+    "nutritionalValue": 4,
+    "saturation": 0.3,
+    "eatingSpeed": 8,
+    "resultItem": {
+      "value": "CUSTOM:JustAGlass"
+    },
+    "forDogs": false,
+    "isAlwaysEdible": true,
+    "animation": "drink",
+    "hasGlow": false,
+    "onRightClickedOnBlock": {
+      "name": "PlacingFullMug"
+    },
+    "onEaten": {
+      "name": "Drinking"
+    }
+  }
+}

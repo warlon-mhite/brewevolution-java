@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "brewevolution:block/planche_apero_stage_2"
+    },
+    "facing=east": {
+      "model": "brewevolution:block/planche_apero_stage_2",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "brewevolution:block/planche_apero_stage_2",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "brewevolution:block/planche_apero_stage_2",
+      "y": 270
+    }
+  }
+}

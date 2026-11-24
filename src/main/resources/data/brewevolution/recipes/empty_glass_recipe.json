@@ -1,0 +1,23 @@
+{
+  "group": "glass",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "0 2",
+    " 4 "
+  ],
+  "key": {
+    "0": {
+      "item": "minecraft:glass_pane"
+    },
+    "2": {
+      "item": "minecraft:glass_pane"
+    },
+    "4": {
+      "item": "minecraft:glass_pane"
+    }
+  },
+  "result": {
+    "item": "brewevolution:just_a_glass",
+    "count": 3
+  }
+}

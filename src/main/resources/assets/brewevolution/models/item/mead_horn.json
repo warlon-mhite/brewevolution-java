@@ -1,0 +1,7 @@
+{
+  "parent": "brewevolution:custom/hydromel_horn",
+  "textures": {
+    "1": "brewevolution:blocks/horn",
+    "particle": "brewevolution:items/goat_horn_be1"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "burp": {
+    "category": "player",
+    "subtitle": "subtitles.burp",
+    "sounds": [
+      {
+        "name": "brewevolution:burp",
+        "stream": false
+      }
+    ]
+  },
+  "pressing": {
+    "category": "block",
+    "subtitle": "subtitles.pressing",
+    "sounds": [
+      {
+        "name": "brewevolution:pressoir_sound_v2",
+        "stream": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "mappings": {
+    "default": {
+      "map": {
+        "6": "texture_pressoir"
+      },
+      "name": "default"
+    }
+  }
+}

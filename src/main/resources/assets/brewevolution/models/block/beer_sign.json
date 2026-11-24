@@ -1,0 +1,8 @@
+{
+  "parent": "brewevolution:custom/enseigne",
+  "textures": {
+    "all": "brewevolution:blocks/texture_enseigne",
+    "particle": "brewevolution:blocks/texture_enseigne",
+    "8": "brewevolution:blocks/texture_enseigne"
+  }
+}

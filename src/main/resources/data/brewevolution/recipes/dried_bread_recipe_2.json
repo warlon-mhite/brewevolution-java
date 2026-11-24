@@ -1,0 +1,12 @@
+{
+  "group": "driedbread",
+  "type": "minecraft:smoking",
+  "experience": 0.1,
+  "cookingtime": 60,
+  "ingredient": {
+    "item": "minecraft:bread"
+  },
+  "result": {
+    "item": "brewevolution:full_dried_bread"
+  }
+}

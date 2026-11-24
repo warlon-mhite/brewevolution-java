@@ -1,0 +1,8 @@
+{
+  "parent": "brewevolution:custom/chope_rempli",
+  "textures": {
+    "all": "brewevolution:blocks/texture_chope_pleine",
+    "particle": "brewevolution:blocks/texture_chope_pleine",
+    "1": "brewevolution:blocks/texture_chope_pleine"
+  }
+}
