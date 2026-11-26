@@ -167,17 +167,23 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 		}
 		if (slot == LIQUID_SLOT) {
 			// One container of liquid at a time, so the empty always has somewhere to go back to.
-			return stack.isIn(ModTags.Items.MACHINE_LIQUIDS) && inventory.get(LIQUID_SLOT).isEmpty();
+			// A part-poured bottle never matches (see FermentingRecipe.matchesLiquid), so letting a
+			// hopper load one would jam the slot with something no recipe will ever consume.
+			return stack.isIn(ModTags.Items.MACHINE_LIQUIDS) && !stack.isDamaged()
+					&& inventory.get(LIQUID_SLOT).isEmpty();
 		}
 		return !stack.isIn(ModTags.Items.MACHINE_LIQUIDS)
 				&& !(burnsFuel() && stack.isIn(ModTags.Items.DISTILLERY_FUEL));
 	}
 
-	/** Spent containers may leave with the drinks; a full one is still an ingredient. */
+	/**
+	 * Spent containers may leave with the drinks; a full one is still an ingredient. A part-poured
+	 * bottle a player left in the slot is neither, so it may leave too rather than block the slot.
+	 */
 	@Override
 	public boolean canExtract(int slot, ItemStack stack, Direction side) {
 		return slot == OUTPUT_SLOT
-				|| (slot == LIQUID_SLOT && !stack.isIn(ModTags.Items.MACHINE_LIQUIDS));
+				|| (slot == LIQUID_SLOT && (!stack.isIn(ModTags.Items.MACHINE_LIQUIDS) || stack.isDamaged()));
 	}
 
 	// --- screen ------------------------------------------------------------------------------

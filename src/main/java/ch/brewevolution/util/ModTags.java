@@ -24,9 +24,9 @@ public class ModTags {
 		/** Anything the alambic burns. Replaces the hardcoded blaze powder check. */
 		public static final TagKey<Item> DISTILLERY_FUEL = of("distillery_fuel");
 		/**
-		 * What the machines accept in their liquid slot. A recipe naming a {@code liquid} the tag
-		 * does not list still works when a player loads it by hand, but automation will not route
-		 * it — so a new beverage adds its liquid here as well as to its recipe.
+		 * What the machines accept in their liquid slot, from a player or a hopper alike. A recipe
+		 * naming a {@code liquid} the tag does not list can never be loaded, so a new beverage adds
+		 * its liquid here as well as to its recipe.
 		 */
 		public static final TagKey<Item> MACHINE_LIQUIDS = of("machine_liquids");
 
