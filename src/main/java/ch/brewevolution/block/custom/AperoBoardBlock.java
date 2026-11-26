@@ -41,8 +41,13 @@ public class AperoBoardBlock extends HorizontalFacingBlock {
 
 	private static final VoxelShape SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 2.0, 15.0);
 
-	private static final int NUTRITION = 4;
-	private static final float SATURATION = 0.4f;
+	/**
+	 * The original's +2 food and +3 saturation per serving. {@code HungerManager.add} takes a
+	 * saturation <b>modifier</b>, not an amount — it adds {@code nutrition × modifier × 2} — so
+	 * three saturation from two food is a modifier of 0.75.
+	 */
+	private static final int NUTRITION = 2;
+	private static final float SATURATION_MODIFIER = 0.75f;
 
 	public AperoBoardBlock(Settings settings) {
 		super(settings);
@@ -91,7 +96,7 @@ public class AperoBoardBlock extends HorizontalFacingBlock {
 			return ActionResult.SUCCESS;
 		}
 
-		player.getHungerManager().add(NUTRITION, SATURATION);
+		player.getHungerManager().add(NUTRITION, SATURATION_MODIFIER);
 		world.playSound(null, pos, SoundEvents.ENTITY_GENERIC_EAT, SoundCategory.PLAYERS, 0.8f, 1f);
 		world.emitGameEvent(player, GameEvent.EAT, pos);
 		int servings = state.get(SERVINGS);

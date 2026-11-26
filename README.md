@@ -19,6 +19,8 @@ Develop on `main` and cherry-pick back. The two branches diverge in registration
 block-entity persistence, the `Recipe` interface and client rendering — 1.21.1 predates both the
 consumable-component rework (1.21.2) and the storage API (1.21.6). The `1.21.1` commit message
 lists every difference. **Diff the branches after every fix**: a bug fixed here is not fixed there.
+`1.21.1` is currently behind: the latest batch of machine, balance and drinking fixes on `main` has
+not been carried over yet.
 
 ```
 ./gradlew build      # jar in build/libs, named brewevolution-<ver>+<mcver>.jar
@@ -74,8 +76,8 @@ machines want a full container. `time` is in ticks; the shipped beverages take 1
 
 If you give a recipe a `liquid`, add that item to `#brewevolution:machine_liquids` as well. The
 machines route hopper input by that tag: liquids to the liquid slot, fuel to the fuel slot,
-everything else to the ingredient slots. A liquid outside the tag still works when a player loads
-it by hand, but no hopper will ever put it there.
+everything else to the ingredient slots. The liquid slot accepts nothing outside the tag, by hand
+or by hopper, so a liquid left out of it can never be loaded and the recipe never runs.
 
 On 1.21.1, ingredients are `{ "item": "..." }` objects rather than plain strings.
 

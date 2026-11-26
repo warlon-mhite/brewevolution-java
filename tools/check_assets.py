@@ -143,8 +143,8 @@ def ingredient_ids(value):
 def check_fermenting_recipes(errors):
     """The machine routes items by tag, so a recipe and the tags have to agree.
 
-    A `liquid` outside #brewevolution:machine_liquids can still be loaded by hand, but no hopper
-    will ever put it there and the machine will look broken; a `container` with no `liquid` has
+    A `liquid` outside #brewevolution:machine_liquids cannot be loaded at all — the liquid slot
+    filters on that tag for players and hoppers alike; a `container` with no `liquid` has
     nothing to hand back and would be minted from nothing.
     """
     liquids = set(json.loads(
