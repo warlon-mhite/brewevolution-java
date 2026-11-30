@@ -3,17 +3,17 @@ package ch.brewevolution.screen;
 import ch.brewevolution.block.entity.MachineBlockEntity;
 import ch.brewevolution.recipe.MachineType;
 import ch.brewevolution.util.ModTags;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.screen.ArrayPropertyDelegate;
-import net.minecraft.screen.PropertyDelegate;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.screen.slot.Slot;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * One handler for all three machines. Slot coordinates match the generated GUI backgrounds.
@@ -21,12 +21,12 @@ import net.minecraft.screen.slot.Slot;
  * <p>There is no start button, and so no button packet: the legacy {@code *GUIButtonMessage} ran
  * the entire brewing procedure on receipt with no check that the barrel actually held anything.
  */
-public class MachineScreenHandler extends ScreenHandler {
+public class MachineScreenHandler extends AbstractContainerMenu {
 	public static final int ARROW_WIDTH = 24;
 	public static final int FLAME_HEIGHT = 14;
 
-	private final Inventory inventory;
-	private final PropertyDelegate propertyDelegate;
+	private final Container inventory;
+	private final ContainerData propertyDelegate;
 	private final MachineType machine;
 	private final int machineSlots;
 
@@ -36,13 +36,13 @@ public class MachineScreenHandler extends ScreenHandler {
 	 * sync anyway, and the lookup was one missing block entity away from an NPE on the network
 	 * thread, which disconnects the player.
 	 */
-	public MachineScreenHandler(int syncId, PlayerInventory playerInventory, MachineType machine) {
-		this(syncId, playerInventory, new SimpleInventory(MachineBlockEntity.SIZE),
-				new ArrayPropertyDelegate(MachineBlockEntity.PROPERTY_COUNT), machine);
+	public MachineScreenHandler(int syncId, Inventory playerInventory, MachineType machine) {
+		this(syncId, playerInventory, new SimpleContainer(MachineBlockEntity.SIZE),
+				new SimpleContainerData(MachineBlockEntity.PROPERTY_COUNT), machine);
 	}
 
-	public MachineScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory,
-			PropertyDelegate propertyDelegate, MachineType machine) {
+	public MachineScreenHandler(int syncId, Inventory playerInventory, Container inventory,
+			ContainerData propertyDelegate, MachineType machine) {
 		super(ModScreenHandlers.MACHINE, syncId);
 		this.inventory = inventory;
 		this.propertyDelegate = propertyDelegate;
@@ -61,7 +61,7 @@ public class MachineScreenHandler extends ScreenHandler {
 
 		addPlayerInventory(playerInventory);
 		addPlayerHotbar(playerInventory);
-		addProperties(propertyDelegate);
+		addDataSlots(propertyDelegate);
 	}
 
 	public MachineType getMachine() {
@@ -84,17 +84,17 @@ public class MachineScreenHandler extends ScreenHandler {
 	}
 
 	@Override
-	public ItemStack quickMove(PlayerEntity player, int slotIndex) {
+	public ItemStack quickMoveStack(Player player, int slotIndex) {
 		ItemStack moved = ItemStack.EMPTY;
 		Slot slot = slots.get(slotIndex);
-		if (slot == null || !slot.hasStack()) {
+		if (slot == null || !slot.hasItem()) {
 			return moved;
 		}
 
-		ItemStack stack = slot.getStack();
+		ItemStack stack = slot.getItem();
 		moved = stack.copy();
 		if (slotIndex < machineSlots) {
-			if (!insertItem(stack, machineSlots, slots.size(), true)) {
+			if (!moveItemStackTo(stack, machineSlots, slots.size(), true)) {
 				return ItemStack.EMPTY;
 			}
 		} else if (!insertIntoMachine(stack)) {
@@ -102,9 +102,9 @@ public class MachineScreenHandler extends ScreenHandler {
 		}
 
 		if (stack.isEmpty()) {
-			slot.setStack(ItemStack.EMPTY);
+			slot.setByPlayer(ItemStack.EMPTY);
 		} else {
-			slot.markDirty();
+			slot.setChanged();
 		}
 		return moved;
 	}
@@ -115,21 +115,21 @@ public class MachineScreenHandler extends ScreenHandler {
 	 * drop blaze powder into the first free ingredient slot instead.
 	 */
 	private boolean insertIntoMachine(ItemStack stack) {
-		if (burnsFuel() && stack.isIn(ModTags.Items.DISTILLERY_FUEL)) {
-			return insertItem(stack, MachineBlockEntity.FUEL_SLOT, MachineBlockEntity.FUEL_SLOT + 1, false);
+		if (burnsFuel() && stack.is(ModTags.Items.DISTILLERY_FUEL)) {
+			return moveItemStackTo(stack, MachineBlockEntity.FUEL_SLOT, MachineBlockEntity.FUEL_SLOT + 1, false);
 		}
-		if (stack.isIn(ModTags.Items.MACHINE_LIQUIDS)) {
-			return insertItem(stack, MachineBlockEntity.LIQUID_SLOT, MachineBlockEntity.LIQUID_SLOT + 1, false);
+		if (stack.is(ModTags.Items.MACHINE_LIQUIDS)) {
+			return moveItemStackTo(stack, MachineBlockEntity.LIQUID_SLOT, MachineBlockEntity.LIQUID_SLOT + 1, false);
 		}
-		return insertItem(stack, MachineBlockEntity.SOLID_A_SLOT, MachineBlockEntity.LIQUID_SLOT, false);
+		return moveItemStackTo(stack, MachineBlockEntity.SOLID_A_SLOT, MachineBlockEntity.LIQUID_SLOT, false);
 	}
 
 	@Override
-	public boolean canUse(PlayerEntity player) {
-		return inventory.canPlayerUse(player);
+	public boolean stillValid(Player player) {
+		return inventory.stillValid(player);
 	}
 
-	private void addPlayerInventory(PlayerInventory playerInventory) {
+	private void addPlayerInventory(Inventory playerInventory) {
 		for (int row = 0; row < 3; ++row) {
 			for (int col = 0; col < 9; ++col) {
 				addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
@@ -137,7 +137,7 @@ public class MachineScreenHandler extends ScreenHandler {
 		}
 	}
 
-	private void addPlayerHotbar(PlayerInventory playerInventory) {
+	private void addPlayerHotbar(Inventory playerInventory) {
 		for (int col = 0; col < 9; ++col) {
 			addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
 		}
@@ -145,12 +145,12 @@ public class MachineScreenHandler extends ScreenHandler {
 
 	/** Finished drinks come out; nothing goes in. Stops a hopper from jamming the output slot. */
 	private static class OutputSlot extends Slot {
-		OutputSlot(Inventory inventory, int index, int x, int y) {
+		OutputSlot(Container inventory, int index, int x, int y) {
 			super(inventory, index, x, y);
 		}
 
 		@Override
-		public boolean canInsert(ItemStack stack) {
+		public boolean mayPlace(ItemStack stack) {
 			return false;
 		}
 	}
@@ -158,14 +158,14 @@ public class MachineScreenHandler extends ScreenHandler {
 	private static class FilteredSlot extends Slot {
 		private final TagKey<Item> accepted;
 
-		FilteredSlot(Inventory inventory, int index, int x, int y, TagKey<Item> accepted) {
+		FilteredSlot(Container inventory, int index, int x, int y, TagKey<Item> accepted) {
 			super(inventory, index, x, y);
 			this.accepted = accepted;
 		}
 
 		@Override
-		public boolean canInsert(ItemStack stack) {
-			return stack.isIn(accepted);
+		public boolean mayPlace(ItemStack stack) {
+			return stack.is(accepted);
 		}
 	}
 
@@ -175,12 +175,12 @@ public class MachineScreenHandler extends ScreenHandler {
 	 * would otherwise return sixty-three empties into an occupied slot and lose every one.
 	 */
 	private static class LiquidSlot extends FilteredSlot {
-		LiquidSlot(Inventory inventory, int index, int x, int y) {
+		LiquidSlot(Container inventory, int index, int x, int y) {
 			super(inventory, index, x, y, ModTags.Items.MACHINE_LIQUIDS);
 		}
 
 		@Override
-		public int getMaxItemCount() {
+		public int getMaxStackSize() {
 			return 1;
 		}
 	}

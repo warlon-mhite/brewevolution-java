@@ -1,9 +1,8 @@
 package ch.brewevolution.recipe;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.input.RecipeInput;
-
 import java.util.List;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeInput;
 
 /**
  * What a machine is currently holding. The machine identifies itself so that one recipe type can
@@ -13,7 +12,7 @@ public record FermentingRecipeInput(MachineType machine, List<ItemStack> solids,
 		implements RecipeInput {
 
 	@Override
-	public ItemStack getStackInSlot(int slot) {
+	public ItemStack getItem(int slot) {
 		return slot < solids.size() ? solids.get(slot) : liquid;
 	}
 

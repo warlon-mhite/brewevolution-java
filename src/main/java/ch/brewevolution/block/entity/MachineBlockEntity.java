@@ -8,28 +8,28 @@ import ch.brewevolution.screen.MachineScreenHandler;
 import ch.brewevolution.sound.ModSounds;
 import ch.brewevolution.util.ModTags;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventories;
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.RecipeEntry;
-import net.minecraft.recipe.ServerRecipeManager;
-import net.minecraft.screen.PropertyDelegate;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.text.Text;
-import net.minecraft.util.ItemScatterer;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -46,10 +46,10 @@ import java.util.Optional;
  *       furnace. The legacy GUI button sent a packet that ran the whole brewing procedure with no
  *       server-side validation, so a modified client could brew from an empty barrel. Removing the
  *       packet removes the exploit rather than patching it.</li>
- *   <li><b>The recipe lookup is cached</b> — by {@link ServerRecipeManager.MatchGetter}, the same
+ *   <li><b>The recipe lookup is cached</b> — by {@link RecipeManager.CachedCheck}, the same
  *       one-entry cache vanilla furnaces use. It re-tests the last match before searching again,
  *       which is what makes the cache safe: an earlier hand-rolled cache here was invalidated from
- *       {@code markDirty()}, a path {@link #craft} does not go through, so a finished batch kept a
+ *       {@code setChanged()}, a path {@link #craft} does not go through, so a finished batch kept a
  *       stale recipe and brewed itself again from an empty barrel.</li>
  *   <li><b>Progress is one synced integer.</b> It replaces the thirty-one procedures the legacy
  *       mod used to decide which frame of the progress bar to draw.</li>
@@ -88,10 +88,10 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 	/** Hoppers underneath take the finished drinks and the containers the machine handed back. */
 	private static final int[] EXTRACT_SLOTS = {OUTPUT_SLOT, LIQUID_SLOT};
 
-	private final DefaultedList<ItemStack> inventory = DefaultedList.ofSize(SIZE, ItemStack.EMPTY);
+	private final NonNullList<ItemStack> inventory = NonNullList.withSize(SIZE, ItemStack.EMPTY);
 	private final MachineType machine;
-	private final ServerRecipeManager.MatchGetter<FermentingRecipeInput, FermentingRecipe> recipeCache =
-			ServerRecipeManager.createCachedMatchGetter(ModRecipes.FERMENTING_TYPE);
+	private final RecipeManager.CachedCheck<FermentingRecipeInput, FermentingRecipe> recipeCache =
+			RecipeManager.createCheck(ModRecipes.FERMENTING_TYPE);
 
 	private int progress;
 	private int maxProgress;
@@ -103,7 +103,7 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 	 * one as −29,536, which is enough to make the arrow run backwards or never draw at all. Sending
 	 * a ratio keeps any recipe time safe, including one a datapack invents later.
 	 */
-	private final PropertyDelegate propertyDelegate = new PropertyDelegate() {
+	private final ContainerData propertyDelegate = new ContainerData() {
 		@Override
 		public int get(int index) {
 			return switch (index) {
@@ -119,7 +119,7 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 		}
 
 		@Override
-		public int size() {
+		public int getCount() {
 			return PROPERTY_COUNT;
 		}
 	};
@@ -136,19 +136,19 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 	// --- inventory ---------------------------------------------------------------------------
 
 	@Override
-	public DefaultedList<ItemStack> getItems() {
+	public NonNullList<ItemStack> getItems() {
 		return inventory;
 	}
 
 	@Override
-	public boolean canPlayerUse(PlayerEntity player) {
-		return world != null && world.getBlockEntity(pos) == this
-				&& player.canInteractWithBlockAt(pos, 4.0);
+	public boolean stillValid(Player player) {
+		return level != null && level.getBlockEntity(worldPosition) == this
+				&& player.isWithinBlockInteractionRange(worldPosition, 4.0);
 	}
 
 	/** Hoppers feed the inputs from the sides and pull from underneath — never the other way round. */
 	@Override
-	public int[] getAvailableSlots(Direction side) {
+	public int[] getSlotsForFace(Direction side) {
 		return side == Direction.DOWN ? EXTRACT_SLOTS : INPUT_SLOTS;
 	}
 
@@ -158,22 +158,22 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 	 * inventory and no way to say why.
 	 */
 	@Override
-	public boolean canInsert(int slot, ItemStack stack, @Nullable Direction side) {
+	public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
 		if (slot == OUTPUT_SLOT) {
 			return false;
 		}
 		if (slot == FUEL_SLOT) {
-			return burnsFuel() && stack.isIn(ModTags.Items.DISTILLERY_FUEL);
+			return burnsFuel() && stack.is(ModTags.Items.DISTILLERY_FUEL);
 		}
 		if (slot == LIQUID_SLOT) {
 			// One container of liquid at a time, so the empty always has somewhere to go back to.
 			// A part-poured bottle never matches (see FermentingRecipe.matchesLiquid), so letting a
 			// hopper load one would jam the slot with something no recipe will ever consume.
-			return stack.isIn(ModTags.Items.MACHINE_LIQUIDS) && !stack.isDamaged()
+			return stack.is(ModTags.Items.MACHINE_LIQUIDS) && !stack.isDamaged()
 					&& inventory.get(LIQUID_SLOT).isEmpty();
 		}
-		return !stack.isIn(ModTags.Items.MACHINE_LIQUIDS)
-				&& !(burnsFuel() && stack.isIn(ModTags.Items.DISTILLERY_FUEL));
+		return !stack.is(ModTags.Items.MACHINE_LIQUIDS)
+				&& !(burnsFuel() && stack.is(ModTags.Items.DISTILLERY_FUEL));
 	}
 
 	/**
@@ -181,9 +181,9 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 	 * bottle a player left in the slot is neither, so it may leave too rather than block the slot.
 	 */
 	@Override
-	public boolean canExtract(int slot, ItemStack stack, Direction side) {
+	public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
 		return slot == OUTPUT_SLOT
-				|| (slot == LIQUID_SLOT && (!stack.isIn(ModTags.Items.MACHINE_LIQUIDS) || stack.isDamaged()));
+				|| (slot == LIQUID_SLOT && (!stack.is(ModTags.Items.MACHINE_LIQUIDS) || stack.isDamaged()));
 	}
 
 	// --- screen ------------------------------------------------------------------------------
@@ -194,24 +194,24 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 	 * no longer put a {@code ClassCastException} on the network thread and disconnect the player.
 	 */
 	@Override
-	public MachineType getScreenOpeningData(ServerPlayerEntity player) {
+	public MachineType getScreenOpeningData(ServerPlayer player) {
 		return machine;
 	}
 
 	@Override
-	public Text getDisplayName() {
-		return Text.translatable(machine.translationKey());
+	public Component getDisplayName() {
+		return Component.translatable(machine.translationKey());
 	}
 
 	@Override
-	public @Nullable ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+	public @Nullable AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
 		return new MachineScreenHandler(syncId, playerInventory, this, propertyDelegate, machine);
 	}
 
 	@Override
-	public void onBlockReplaced(BlockPos pos, BlockState oldState) {
-		ItemScatterer.spawn(world, pos, this);
-		super.onBlockReplaced(pos, oldState);
+	public void preRemoveSideEffects(BlockPos pos, BlockState oldState) {
+		Containers.dropContents(level, pos, this);
+		super.preRemoveSideEffects(pos, oldState);
 	}
 
 	// --- persistence -------------------------------------------------------------------------
@@ -221,34 +221,34 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 	// is inside a barrel they have not opened.
 
 	@Override
-	protected void writeData(WriteView view) {
-		super.writeData(view);
-		Inventories.writeData(view, inventory);
+	protected void saveAdditional(ValueOutput view) {
+		super.saveAdditional(view);
+		ContainerHelper.saveAllItems(view, inventory);
 		view.putInt("progress", progress);
 		view.putInt("max_progress", maxProgress);
 		view.putInt("fuel", fuel);
 	}
 
 	@Override
-	protected void readData(ReadView view) {
-		Inventories.readData(view, inventory);
-		progress = view.getInt("progress", 0);
-		maxProgress = view.getInt("max_progress", 0);
-		fuel = view.getInt("fuel", 0);
-		super.readData(view);
+	protected void loadAdditional(ValueInput view) {
+		ContainerHelper.loadAllItems(view, inventory);
+		progress = view.getIntOr("progress", 0);
+		maxProgress = view.getIntOr("max_progress", 0);
+		fuel = view.getIntOr("fuel", 0);
+		super.loadAdditional(view);
 	}
 
 	// --- the actual work ---------------------------------------------------------------------
 
 	/** Server-side only: {@code MachineBlock.getTicker} returns null on the client. */
-	public void tick(World world, BlockPos pos, BlockState state) {
+	public void tick(Level world, BlockPos pos, BlockState state) {
 		// Cheapest possible early-out. An idle brewery costs one emptiness check per tick.
 		if (isInputEmpty()) {
 			stall(world, pos);
 			return;
 		}
 
-		Optional<RecipeEntry<FermentingRecipe>> match = recipeCache.getFirstMatch(input(), (ServerWorld) world);
+		Optional<RecipeHolder<FermentingRecipe>> match = recipeCache.getRecipeFor(input(), (ServerLevel) world);
 		if (match.isEmpty()) {
 			stall(world, pos);
 			return;
@@ -281,24 +281,24 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 			// The three-argument overload walks the neighbours looking for comparators. Worth it
 			// when the contents changed; pure waste on the eighteen thousand ticks in between,
 			// which is why vanilla's furnace gates it the same way.
-			markDirty(world, pos, state);
+			setChanged(world, pos, state);
 		} else {
-			world.markDirty(pos);
+			world.blockEntityChanged(pos);
 		}
 	}
 
 	/** Nothing to work on: forget any progress, but keep the chunk honest about it. */
-	private void stall(World world, BlockPos pos) {
+	private void stall(Level world, BlockPos pos) {
 		if (progress != 0) {
 			resetProgress();
-			world.markDirty(pos);
+			world.blockEntityChanged(pos);
 		}
 	}
 
 	/** Audible feedback that a machine is running; the legacy press had a sound and used it. */
-	private void playWorkingSound(World world, BlockPos pos) {
+	private void playWorkingSound(Level world, BlockPos pos) {
 		if (machine == MachineType.PRESS && progress % PRESS_SOUND_INTERVAL == 1) {
-			world.playSound(null, pos, ModSounds.PRESSING, SoundCategory.BLOCKS, 0.6f, 1f);
+			world.playSound(null, pos, ModSounds.PRESSING, SoundSource.BLOCKS, 0.6f, 1f);
 		}
 	}
 
@@ -323,17 +323,17 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 		if (output.isEmpty()) {
 			return true;
 		}
-		return ItemStack.areItemsAndComponentsEqual(output, result)
-				&& output.getCount() + result.getCount() <= output.getMaxCount();
+		return ItemStack.isSameItemSameComponents(output, result)
+				&& output.getCount() + result.getCount() <= output.getMaxStackSize();
 	}
 
 	/** Burns one fuel item. Returns false if there is nothing burnable in the fuel slot. */
 	private boolean burnOneFuelItem() {
 		ItemStack fuelStack = inventory.get(FUEL_SLOT);
-		if (fuelStack.isEmpty() || !fuelStack.isIn(ModTags.Items.DISTILLERY_FUEL)) {
+		if (fuelStack.isEmpty() || !fuelStack.is(ModTags.Items.DISTILLERY_FUEL)) {
 			return false;
 		}
-		fuelStack.decrement(1);
+		fuelStack.shrink(1);
 		fuel = TICKS_PER_FUEL - 1;
 		return true;
 	}
@@ -360,10 +360,10 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 
 		// Consume exactly what the recipe asked for, from the slots the match itself picked.
 		for (int i = 0; i < assignment.length; i++) {
-			inventory.get(SOLID_SLOTS[assignment[i]]).decrement(recipe.inputs().get(i).count());
+			inventory.get(SOLID_SLOTS[assignment[i]]).shrink(recipe.inputs().get(i).count());
 		}
 		if (!liquid.isEmpty()) {
-			liquid.decrement(1);
+			liquid.shrink(1);
 		}
 		recipe.container().ifPresent(container -> returnContainer(container.copy()));
 
@@ -371,7 +371,7 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 		if (output.isEmpty()) {
 			inventory.set(OUTPUT_SLOT, recipe.result().copy());
 		} else {
-			output.increment(recipe.result().getCount());
+			output.grow(recipe.result().getCount());
 		}
 		return true;
 	}
@@ -384,8 +384,8 @@ public class MachineBlockEntity extends BlockEntity implements ExtendedScreenHan
 	private void returnContainer(ItemStack container) {
 		if (inventory.get(LIQUID_SLOT).isEmpty()) {
 			inventory.set(LIQUID_SLOT, container);
-		} else if (world != null) {
-			ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, container);
+		} else if (level != null) {
+			Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, container);
 		}
 	}
 

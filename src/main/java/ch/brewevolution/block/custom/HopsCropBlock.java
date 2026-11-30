@@ -1,11 +1,11 @@
 package ch.brewevolution.block.custom;
 
 import ch.brewevolution.block.ModBlocks;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.CropBlock;
-import net.minecraft.item.ItemConvertible;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Hops. Eight growth stages, exactly as before — but as eight states of one block instead of eight
@@ -17,18 +17,18 @@ import net.minecraft.world.WorldView;
  * crop — hops take their time — and {@link CropBlock} would otherwise grant it automatically.
  */
 public class HopsCropBlock extends CropBlock {
-	public HopsCropBlock(Settings settings) {
+	public HopsCropBlock(Properties settings) {
 		super(settings);
 	}
 
 	@Override
-	protected ItemConvertible getSeedsItem() {
+	protected ItemLike getBaseSeedId() {
 		return ModBlocks.HOPS_SEEDS;
 	}
 
 	/** Bone meal never gets past this, so {@code canGrow} and {@code grow} need no overrides. */
 	@Override
-	public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state) {
+	public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state) {
 		return false;
 	}
 }

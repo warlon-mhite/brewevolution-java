@@ -1,9 +1,9 @@
 package ch.brewevolution.util;
 
 import ch.brewevolution.Brewevolution;
-import net.minecraft.item.Item;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 
 /**
  * The tags this mod's code reads. Everything another mod or a datapack needs in order to plug into
@@ -31,7 +31,7 @@ public class ModTags {
 		public static final TagKey<Item> MACHINE_LIQUIDS = of("machine_liquids");
 
 		private static TagKey<Item> of(String name) {
-			return TagKey.of(RegistryKeys.ITEM, Brewevolution.id(name));
+			return TagKey.create(Registries.ITEM, Brewevolution.id(name));
 		}
 	}
 }

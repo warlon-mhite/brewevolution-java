@@ -4,23 +4,23 @@ import ch.brewevolution.Brewevolution;
 import ch.brewevolution.block.ModBlocks;
 import ch.brewevolution.recipe.MachineType;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class ModBlockEntities {
 	public static final BlockEntityType<MachineBlockEntity> BEER_BARREL = Registry.register(
-			Registries.BLOCK_ENTITY_TYPE, Brewevolution.id("beer_barrel"),
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Brewevolution.id("beer_barrel"),
 			FabricBlockEntityTypeBuilder.create(ModBlockEntities::createBeerBarrel, ModBlocks.BEER_BARREL).build());
 
 	public static final BlockEntityType<MachineBlockEntity> ALAMBIC = Registry.register(
-			Registries.BLOCK_ENTITY_TYPE, Brewevolution.id("alambic"),
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Brewevolution.id("alambic"),
 			FabricBlockEntityTypeBuilder.create(ModBlockEntities::createAlambic, ModBlocks.ALAMBIC).build());
 
 	public static final BlockEntityType<MachineBlockEntity> PRESS = Registry.register(
-			Registries.BLOCK_ENTITY_TYPE, Brewevolution.id("press"),
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Brewevolution.id("press"),
 			FabricBlockEntityTypeBuilder.create(ModBlockEntities::createPress, ModBlocks.PRESS).build());
 
 	public static MachineBlockEntity createBeerBarrel(BlockPos pos, BlockState state) {

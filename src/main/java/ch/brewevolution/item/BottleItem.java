@@ -1,9 +1,9 @@
 package ch.brewevolution.item;
 
-import net.minecraft.block.Block;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.ItemUsageContext;
-import net.minecraft.util.ActionResult;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Block;
 
 /**
  * A full bottle. It holds four servings, spent one at a time by pouring into a placed glass, and
@@ -14,15 +14,15 @@ import net.minecraft.util.ActionResult;
  * would come back full, which is an infinite drink. Sealed bottles still make fine shelf dressing.
  */
 public class BottleItem extends BlockItem {
-	public BottleItem(Block block, Settings settings) {
+	public BottleItem(Block block, Properties settings) {
 		super(block, settings);
 	}
 
 	@Override
-	public ActionResult useOnBlock(ItemUsageContext context) {
-		if (context.getStack().isDamaged()) {
-			return ActionResult.PASS;
+	public InteractionResult useOn(UseOnContext context) {
+		if (context.getItemInHand().isDamaged()) {
+			return InteractionResult.PASS;
 		}
-		return super.useOnBlock(context);
+		return super.useOn(context);
 	}
 }

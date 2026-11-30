@@ -2,23 +2,23 @@ package ch.brewevolution.recipe;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.IngredientPlacement;
-import net.minecraft.recipe.Recipe;
-import net.minecraft.recipe.RecipeSerializer;
-import net.minecraft.recipe.RecipeType;
-import net.minecraft.recipe.book.RecipeBookCategories;
-import net.minecraft.recipe.book.RecipeBookCategory;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
 
 /**
  * Every beverage in the mod, expressed as data.
@@ -38,7 +38,7 @@ public record FermentingRecipe(
 ) implements Recipe<FermentingRecipeInput> {
 
 	@Override
-	public boolean matches(FermentingRecipeInput input, World world) {
+	public boolean matches(FermentingRecipeInput input, Level world) {
 		if (input.machine() != machine) {
 			return false;
 		}
@@ -107,7 +107,7 @@ public record FermentingRecipe(
 	}
 
 	@Override
-	public ItemStack craft(FermentingRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
+	public ItemStack assemble(FermentingRecipeInput input, HolderLookup.Provider lookup) {
 		return result.copy();
 	}
 
@@ -123,17 +123,17 @@ public record FermentingRecipe(
 
 	/** These never appear in the recipe book — they are machine recipes, not crafting recipes. */
 	@Override
-	public IngredientPlacement getIngredientPlacement() {
-		return IngredientPlacement.NONE;
+	public PlacementInfo placementInfo() {
+		return PlacementInfo.NOT_PLACEABLE;
 	}
 
 	@Override
-	public RecipeBookCategory getRecipeBookCategory() {
+	public RecipeBookCategory recipeBookCategory() {
 		return RecipeBookCategories.CRAFTING_MISC;
 	}
 
 	@Override
-	public boolean isIgnoredInRecipeBook() {
+	public boolean isSpecial() {
 		return true;
 	}
 
@@ -147,13 +147,13 @@ public record FermentingRecipe(
 				com.mojang.serialization.Codec.INT.fieldOf("time").forGetter(FermentingRecipe::time)
 		).apply(instance, FermentingRecipe::new));
 
-		public static final PacketCodec<RegistryByteBuf, FermentingRecipe> STREAM_CODEC = PacketCodec.tuple(
+		public static final StreamCodec<RegistryFriendlyByteBuf, FermentingRecipe> STREAM_CODEC = StreamCodec.composite(
 				MachineType.PACKET_CODEC, FermentingRecipe::machine,
-				CountedIngredient.PACKET_CODEC.collect(PacketCodecs.toList()), FermentingRecipe::inputs,
-				PacketCodecs.optional(Ingredient.PACKET_CODEC), FermentingRecipe::liquid,
-				ItemStack.PACKET_CODEC, FermentingRecipe::result,
-				PacketCodecs.optional(ItemStack.PACKET_CODEC), FermentingRecipe::container,
-				PacketCodecs.VAR_INT, FermentingRecipe::time,
+				CountedIngredient.PACKET_CODEC.apply(ByteBufCodecs.list()), FermentingRecipe::inputs,
+				ByteBufCodecs.optional(Ingredient.CONTENTS_STREAM_CODEC), FermentingRecipe::liquid,
+				ItemStack.STREAM_CODEC, FermentingRecipe::result,
+				ByteBufCodecs.optional(ItemStack.STREAM_CODEC), FermentingRecipe::container,
+				ByteBufCodecs.VAR_INT, FermentingRecipe::time,
 				FermentingRecipe::new);
 
 		@Override
@@ -162,7 +162,7 @@ public record FermentingRecipe(
 		}
 
 		@Override
-		public PacketCodec<RegistryByteBuf, FermentingRecipe> packetCodec() {
+		public StreamCodec<RegistryFriendlyByteBuf, FermentingRecipe> streamCodec() {
 			return STREAM_CODEC;
 		}
 	}
