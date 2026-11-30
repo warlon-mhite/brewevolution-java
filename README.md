@@ -10,10 +10,13 @@ This is a rewrite of the original Brewevolution 0.2.1, an MCreator mod for Forge
 One branch per Minecraft version, which is the strategy the Fabric docs recommend for a small
 number of targets.
 
-| Branch | Minecraft | Yarn | Loader | Fabric API |
+| Branch | Minecraft | Parchment | Loader | Fabric API |
 |---|---|---|---|---|
-| `main` | 1.21.11 | 1.21.11+build.2 | 0.18.2 | 0.139.4+1.21.11 |
-| `1.21.1` | 1.21.1 | 1.21.1+build.3 | 0.16.5 | 0.103.0+1.21.1 |
+| `main` | 1.21.11 | 2025.12.20 | 0.18.2 | 0.139.4+1.21.11 |
+| `1.21.1` | 1.21.1 | 2024.11.17 | 0.16.5 | 0.103.0+1.21.1 |
+
+The code is written in Mojang's names, with Parchment's parameter names and javadoc on top: the
+names NeoForge uses too, so one common module can later serve both loaders.
 
 Develop on `main` and cherry-pick back. The two branches diverge in registration, food components,
 block-entity persistence, the `Recipe` interface and client rendering — 1.21.1 predates both the

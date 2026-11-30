@@ -5,9 +5,9 @@ import ch.brewevolution.screen.MachineScreen;
 import ch.brewevolution.screen.ModScreenHandlers;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.minecraft.block.Block;
-import net.minecraft.client.gui.screen.ingame.HandledScreens;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.level.block.Block;
 
 /**
  * Client-only wiring. Anything registered here would crash a dedicated server if it were put in the
@@ -16,7 +16,7 @@ import net.minecraft.client.render.RenderLayer;
 public class BrewevolutionClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		HandledScreens.register(ModScreenHandlers.MACHINE, MachineScreen::new);
+		MenuScreens.register(ModScreenHandlers.MACHINE, MachineScreen::new);
 
 		// Glassware and the crop are see-through; without a cutout layer they render opaque.
 		Block[] cutout = {
@@ -26,6 +26,6 @@ public class BrewevolutionClient implements ClientModInitializer {
 				ModBlocks.CALVADOS_BOTTLE, ModBlocks.RUM_BOTTLE, ModBlocks.VODKA_BOTTLE,
 				ModBlocks.LIQUEUR_BOTTLE, ModBlocks.ALAMBIC, ModBlocks.PRESS, ModBlocks.BEER_SIGN,
 				ModBlocks.APERO_BOARD};
-		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), cutout);
+		BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), cutout);
 	}
 }

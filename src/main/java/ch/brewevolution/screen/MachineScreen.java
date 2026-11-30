@@ -1,11 +1,11 @@
 package ch.brewevolution.screen;
 
 import ch.brewevolution.Brewevolution;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
 
 /**
  * The machine screen. One class covers all three: the background comes from the machine type the
@@ -15,22 +15,22 @@ import net.minecraft.util.Identifier;
  * synced property delegate rather than by the thirty-one procedures the legacy version needed to
  * pick a sprite.
  */
-public class MachineScreen extends HandledScreen<MachineScreenHandler> {
-	private static final Identifier BARREL_BACKGROUND = Brewevolution.id("textures/gui/beer_barrel.png");
-	private static final Identifier ALAMBIC_BACKGROUND = Brewevolution.id("textures/gui/alambic.png");
-	private static final Identifier PRESS_BACKGROUND = Brewevolution.id("textures/gui/press.png");
+public class MachineScreen extends AbstractContainerScreen<MachineScreenHandler> {
+	private static final ResourceLocation BARREL_BACKGROUND = Brewevolution.id("textures/gui/beer_barrel.png");
+	private static final ResourceLocation ALAMBIC_BACKGROUND = Brewevolution.id("textures/gui/alambic.png");
+	private static final ResourceLocation PRESS_BACKGROUND = Brewevolution.id("textures/gui/press.png");
 
-	private static final Identifier ARROW = Brewevolution.id("textures/gui/arrow_progress.png");
-	private static final Identifier FLAME = Brewevolution.id("textures/gui/flame_progress.png");
+	private static final ResourceLocation ARROW = Brewevolution.id("textures/gui/arrow_progress.png");
+	private static final ResourceLocation FLAME = Brewevolution.id("textures/gui/flame_progress.png");
 
 	private static final int ARROW_X = 86;
 	private static final int ARROW_Y = 31;
 	private static final int FLAME_X = 66;
 	private static final int FLAME_Y = 38;
 
-	private final Identifier background;
+	private final ResourceLocation background;
 
-	public MachineScreen(MachineScreenHandler handler, PlayerInventory inventory, Text title) {
+	public MachineScreen(MachineScreenHandler handler, Inventory inventory, Component title) {
 		super(handler, inventory, title);
 		this.background = switch (handler.getMachine()) {
 			case ALAMBIC -> ALAMBIC_BACKGROUND;
@@ -40,33 +40,33 @@ public class MachineScreen extends HandledScreen<MachineScreenHandler> {
 	}
 
 	@Override
-	protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
-		int x = (width - backgroundWidth) / 2;
-		int y = (height - backgroundHeight) / 2;
+	protected void renderBg(GuiGraphics context, float delta, int mouseX, int mouseY) {
+		int x = (width - imageWidth) / 2;
+		int y = (height - imageHeight) / 2;
 
-		context.drawTexture(background, x, y, 0, 0f, 0f,
-				backgroundWidth, backgroundHeight, backgroundWidth, backgroundHeight);
+		context.blit(background, x, y, 0, 0f, 0f,
+				imageWidth, imageHeight, imageWidth, imageHeight);
 
-		int progress = handler.getScaledArrowProgress();
+		int progress = menu.getScaledArrowProgress();
 		if (progress > 0) {
-			context.drawTexture(ARROW, x + ARROW_X, y + ARROW_Y, 0, 0f, 0f,
+			context.blit(ARROW, x + ARROW_X, y + ARROW_Y, 0, 0f, 0f,
 					progress, 17, MachineScreenHandler.ARROW_WIDTH, 17);
 		}
 
-		if (handler.burnsFuel()) {
-			int fuel = handler.getScaledFuel();
+		if (menu.burnsFuel()) {
+			int fuel = menu.getScaledFuel();
 			if (fuel > 0) {
 				int height = MachineScreenHandler.FLAME_HEIGHT;
-				context.drawTexture(FLAME, x + FLAME_X, y + FLAME_Y + (height - fuel), 0,
+				context.blit(FLAME, x + FLAME_X, y + FLAME_Y + (height - fuel), 0,
 						0f, (float) (height - fuel), 14, fuel, 14, height);
 			}
 		}
 	}
 
-	/** {@code HandledScreen.render} does not draw slot tooltips; every vanilla screen adds this. */
+	/** {@code AbstractContainerScreen.render} does not draw slot tooltips; every vanilla screen adds this. */
 	@Override
-	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
 		super.render(context, mouseX, mouseY, delta);
-		drawMouseoverTooltip(context, mouseX, mouseY);
+		renderTooltip(context, mouseX, mouseY);
 	}
 }

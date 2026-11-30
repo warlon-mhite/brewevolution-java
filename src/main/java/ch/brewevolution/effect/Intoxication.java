@@ -3,12 +3,12 @@ package ch.brewevolution.effect;
 import ch.brewevolution.component.ModComponents;
 import ch.brewevolution.sound.ModSounds;
 import ch.brewevolution.util.ModTags;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 /**
  * The drunkenness rule, in one place.
@@ -47,8 +47,8 @@ public final class Intoxication {
 	 * Applies the drink in {@code stack} to {@code entity}. Safe to call from other mods; it is a
 	 * no-op on the client and for anything that is not a player.
 	 */
-	public static void drink(World world, LivingEntity entity, ItemStack stack) {
-		if (world.isClient() || !(entity instanceof PlayerEntity player)) {
+	public static void drink(Level world, LivingEntity entity, ItemStack stack) {
+		if (world.isClientSide() || !(entity instanceof Player player)) {
 			return;
 		}
 		int strength = stack.getOrDefault(ModComponents.ALCOHOL_STRENGTH, DEFAULT_STRENGTH);
@@ -56,7 +56,7 @@ public final class Intoxication {
 
 		float burpChance = stack.getOrDefault(ModComponents.BURP_CHANCE, 0f);
 		if (burpChance > 0f && world.getRandom().nextFloat() < burpChance) {
-			world.playSound(null, player.getBlockPos(), ModSounds.BURP, SoundCategory.PLAYERS, 1f, 1f);
+			world.playSound(null, player.blockPosition(), ModSounds.BURP, SoundSource.PLAYERS, 1f, 1f);
 		}
 	}
 
@@ -69,14 +69,14 @@ public final class Intoxication {
 	 * mining fatigue for the whole five minutes and then drop them sober off a cliff, which is not
 	 * what sobering up looks like.
 	 */
-	public static void apply(PlayerEntity player, int strength) {
-		int scaled = scaleForHunger(strength, player.getHungerManager().getFoodLevel());
+	public static void apply(Player player, int strength) {
+		int scaled = scaleForHunger(strength, player.getFoodData().getFoodLevel());
 		int added = scaled * TICKS_PER_POINT;
 
-		StatusEffectInstance current = player.getStatusEffect(ModEffects.INTOXICATION);
+		MobEffectInstance current = player.getEffect(ModEffects.INTOXICATION);
 		int duration = Math.min(MAX_DURATION, (current == null ? 0 : current.getDuration()) + added);
 
-		player.addStatusEffect(new StatusEffectInstance(ModEffects.INTOXICATION, duration, 0, false, true, true));
+		player.addEffect(new MobEffectInstance(ModEffects.INTOXICATION, duration, 0, false, true, true));
 	}
 
 	/**
@@ -103,6 +103,6 @@ public final class Intoxication {
 
 	/** True if {@code stack} is something this mod considers a drink. */
 	public static boolean isAlcoholic(ItemStack stack) {
-		return stack.isIn(ModTags.Items.ALCOHOLIC_DRINKS);
+		return stack.is(ModTags.Items.ALCOHOLIC_DRINKS);
 	}
 }

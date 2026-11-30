@@ -14,18 +14,17 @@ import ch.brewevolution.item.BottleItem;
 import ch.brewevolution.item.DrinkableBlockItem;
 import ch.brewevolution.item.ModFoodComponents;
 import ch.brewevolution.item.ModItems;
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.piston.PistonBehavior;
-import net.minecraft.component.type.FoodComponent;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.sound.BlockSoundGroup;
-
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 
 /**
  * 1.21.1 registers block and item instances directly — the factory style that lets a block know its
@@ -65,40 +64,40 @@ public class ModBlocks {
 
 	// --- crop: eight states of one block, not eight blocks ---
 	public static final Block HOPS_CROP = registerWithoutItem("hops_crop",
-			new HopsCropBlock(AbstractBlock.Settings.create().noCollision().ticksRandomly().breakInstantly()
-					.sounds(BlockSoundGroup.CROP).pistonBehavior(PistonBehavior.DESTROY)));
+			new HopsCropBlock(BlockBehaviour.Properties.of().noCollission().randomTicks().instabreak()
+					.sound(SoundType.CROP).pushReaction(PushReaction.DESTROY)));
 
 	/**
 	 * The seed item lives here rather than in {@link ModItems} on purpose: the filled vessels need
 	 * {@code ModItems.HORN} while they are being registered, so the dependency between the two
 	 * classes has to point one way only or static initialisation deadlocks on a half-built class.
 	 */
-	public static final Item HOPS_SEEDS = Registry.register(Registries.ITEM, Brewevolution.id("hops_seeds"),
-			new BlockItem(HOPS_CROP, new Item.Settings()));
+	public static final Item HOPS_SEEDS = Registry.register(BuiltInRegistries.ITEM, Brewevolution.id("hops_seeds"),
+			new BlockItem(HOPS_CROP, new Item.Properties()));
 
 	// --- machines ---
 	public static final Block BEER_BARREL = register("beer_barrel",
-			new BeerBarrelBlock(AbstractBlock.Settings.create().strength(2.5f).nonOpaque()
-					.sounds(BlockSoundGroup.WOOD)));
+			new BeerBarrelBlock(BlockBehaviour.Properties.of().strength(2.5f).noOcclusion()
+					.sound(SoundType.WOOD)));
 	public static final Block ALAMBIC = register("alambic",
-			new AlambicBlock(AbstractBlock.Settings.create().strength(3.5f).requiresTool().nonOpaque()
-					.sounds(BlockSoundGroup.METAL)));
+			new AlambicBlock(BlockBehaviour.Properties.of().strength(3.5f).requiresCorrectToolForDrops().noOcclusion()
+					.sound(SoundType.METAL)));
 	public static final Block PRESS = register("press",
-			new PressBlock(AbstractBlock.Settings.create().strength(2.5f).nonOpaque()
-					.sounds(BlockSoundGroup.WOOD)));
+			new PressBlock(BlockBehaviour.Properties.of().strength(2.5f).noOcclusion()
+					.sound(SoundType.WOOD)));
 
 	// --- furniture ---
 	public static final Block APERO_BOARD = register("apero_board",
-			new AperoBoardBlock(AbstractBlock.Settings.create().strength(0.5f).nonOpaque()
-					.sounds(BlockSoundGroup.WOOD)));
+			new AperoBoardBlock(BlockBehaviour.Properties.of().strength(0.5f).noOcclusion()
+					.sound(SoundType.WOOD)));
 	public static final Block BEER_SIGN = register("beer_sign",
-			new BeerSignBlock(AbstractBlock.Settings.create().strength(1f).nonOpaque()
-					.sounds(BlockSoundGroup.WOOD)));
+			new BeerSignBlock(BlockBehaviour.Properties.of().strength(1f).noOcclusion()
+					.sound(SoundType.WOOD)));
 
 	// ------------------------------------------------------------------------------------------
 
-	private static AbstractBlock.Settings vesselSettings() {
-		return AbstractBlock.Settings.create().strength(0.3f).nonOpaque().sounds(BlockSoundGroup.GLASS);
+	private static BlockBehaviour.Properties vesselSettings() {
+		return BlockBehaviour.Properties.of().strength(0.3f).noOcclusion().sound(SoundType.GLASS);
 	}
 
 	private static Block registerVessel(String name) {
@@ -112,41 +111,41 @@ public class ModBlocks {
 	 */
 	private static Block registerBottle(String name, Supplier<Block> filledGlass) {
 		Block block = new BottleBlock(vesselSettings(), filledGlass);
-		Item.Settings itemSettings = new Item.Settings().maxDamage(BOTTLE_SERVINGS);
-		Registry.register(Registries.ITEM, Brewevolution.id(name), new BottleItem(block, itemSettings));
-		return Registry.register(Registries.BLOCK, Brewevolution.id(name), block);
+		Item.Properties itemSettings = new Item.Properties().durability(BOTTLE_SERVINGS);
+		Registry.register(BuiltInRegistries.ITEM, Brewevolution.id(name), new BottleItem(block, itemSettings));
+		return Registry.register(BuiltInRegistries.BLOCK, Brewevolution.id(name), block);
 	}
 
 	/**
 	 * A filled vessel. The block is placeable furniture; its item is drinkable and converts back
 	 * into the empty when finished, which on 1.21.1 is carried by the food component itself.
 	 */
-	private static Block registerDrink(String name, FoodComponent food, int alcoholStrength, float burpChance) {
+	private static Block registerDrink(String name, FoodProperties food, int alcoholStrength, float burpChance) {
 		Block block = new VesselBlock(vesselSettings());
-		Item.Settings itemSettings = new Item.Settings()
+		Item.Properties itemSettings = new Item.Properties()
 				.food(food)
 				.component(ModComponents.BURP_CHANCE, burpChance)
 				.component(ModComponents.ALCOHOL_STRENGTH, alcoholStrength)
 				// Stackable, because a barrel serves a round rather than a single mug. The original
 				// made every drink unstackable; that is the one place the port's batch output is
 				// worth the divergence, and the cost per drink is unchanged.
-				.maxCount(16);
-		Registry.register(Registries.ITEM, Brewevolution.id(name), new DrinkableBlockItem(block, itemSettings));
-		return Registry.register(Registries.BLOCK, Brewevolution.id(name), block);
+				.stacksTo(16);
+		Registry.register(BuiltInRegistries.ITEM, Brewevolution.id(name), new DrinkableBlockItem(block, itemSettings));
+		return Registry.register(BuiltInRegistries.BLOCK, Brewevolution.id(name), block);
 	}
 
 	private static Block register(String name, Block block) {
 		registerBlockItem(name, block, UnaryOperator.identity());
-		return Registry.register(Registries.BLOCK, Brewevolution.id(name), block);
+		return Registry.register(BuiltInRegistries.BLOCK, Brewevolution.id(name), block);
 	}
 
 	private static Block registerWithoutItem(String name, Block block) {
-		return Registry.register(Registries.BLOCK, Brewevolution.id(name), block);
+		return Registry.register(BuiltInRegistries.BLOCK, Brewevolution.id(name), block);
 	}
 
-	private static void registerBlockItem(String name, Block block, UnaryOperator<Item.Settings> extra) {
-		Registry.register(Registries.ITEM, Brewevolution.id(name),
-				new BlockItem(block, extra.apply(new Item.Settings())));
+	private static void registerBlockItem(String name, Block block, UnaryOperator<Item.Properties> extra) {
+		Registry.register(BuiltInRegistries.ITEM, Brewevolution.id(name),
+				new BlockItem(block, extra.apply(new Item.Properties())));
 	}
 
 	public static void registerBlocks() {

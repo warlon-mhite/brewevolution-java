@@ -1,27 +1,27 @@
 package ch.brewevolution.block.custom;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.IntProperty;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -30,81 +30,81 @@ import org.jetbrains.annotations.Nullable;
  * <p>The legacy version spent five registered blocks on this (full, three intermediate stages and
  * empty) and a procedure that swapped one for the next. It is one block with a servings property.
  */
-public class AperoBoardBlock extends HorizontalFacingBlock {
-	public static final MapCodec<AperoBoardBlock> CODEC = createCodec(AperoBoardBlock::new);
+public class AperoBoardBlock extends HorizontalDirectionalBlock {
+	public static final MapCodec<AperoBoardBlock> CODEC = simpleCodec(AperoBoardBlock::new);
 	public static final int MAX_SERVINGS = 4;
 	/**
 	 * One-based: the board disappears with its last serving rather than leaving an empty plank
 	 * that cannot be picked up, refilled or removed for anything. Cake does the same.
 	 */
-	public static final IntProperty SERVINGS = IntProperty.of("servings", 1, MAX_SERVINGS);
+	public static final IntegerProperty SERVINGS = IntegerProperty.create("servings", 1, MAX_SERVINGS);
 
-	private static final VoxelShape SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 2.0, 15.0);
+	private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 2.0, 15.0);
 
 	/**
-	 * The original's +2 food and +3 saturation per serving. {@code HungerManager.add} takes a
+	 * The original's +2 food and +3 saturation per serving. {@code FoodData.eat} takes a
 	 * saturation <b>modifier</b>, not an amount — it adds {@code nutrition × modifier × 2} — so
 	 * three saturation from two food is a modifier of 0.75.
 	 */
 	private static final int NUTRITION = 2;
 	private static final float SATURATION_MODIFIER = 0.75f;
 
-	public AperoBoardBlock(Settings settings) {
+	public AperoBoardBlock(Properties settings) {
 		super(settings);
-		setDefaultState(getDefaultState().with(FACING, Direction.NORTH).with(SERVINGS, MAX_SERVINGS));
+		registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(SERVINGS, MAX_SERVINGS));
 	}
 
 	@Override
-	protected MapCodec<? extends HorizontalFacingBlock> getCodec() {
+	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
 
 	@Override
-	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(FACING, SERVINGS);
 	}
 
 	@Override
-	public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
-		return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+	public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
+		return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
 	}
 
 	@Override
-	protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+	protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
 		return SHAPE;
 	}
 
 	@Override
-	protected boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
-		return Block.sideCoversSmallSquare(world, pos.down(), Direction.UP);
+	protected boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
+		return Block.canSupportCenter(world, pos.below(), Direction.UP);
 	}
 
 	@Override
-	protected BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState,
-			WorldAccess world, BlockPos pos, BlockPos neighborPos) {
-		return direction == Direction.DOWN && !canPlaceAt(state, world, pos)
-				? Blocks.AIR.getDefaultState()
-				: super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
+	protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
+			LevelAccessor world, BlockPos pos, BlockPos neighborPos) {
+		return direction == Direction.DOWN && !canSurvive(state, world, pos)
+				? Blocks.AIR.defaultBlockState()
+				: super.updateShape(state, direction, neighborState, world, pos, neighborPos);
 	}
 
 	@Override
-	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-		if (!player.canConsume(false)) {
-			return ActionResult.PASS;
+	protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+		if (!player.canEat(false)) {
+			return InteractionResult.PASS;
 		}
-		if (world.isClient()) {
-			return ActionResult.SUCCESS;
+		if (world.isClientSide()) {
+			return InteractionResult.SUCCESS;
 		}
 
-		player.getHungerManager().add(NUTRITION, SATURATION_MODIFIER);
-		world.playSound(null, pos, SoundEvents.ENTITY_GENERIC_EAT, SoundCategory.PLAYERS, 0.8f, 1f);
-		world.emitGameEvent(player, GameEvent.EAT, pos);
-		int servings = state.get(SERVINGS);
+		player.getFoodData().eat(NUTRITION, SATURATION_MODIFIER);
+		world.playSound(null, pos, SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 0.8f, 1f);
+		world.gameEvent(player, GameEvent.EAT, pos);
+		int servings = state.getValue(SERVINGS);
 		if (servings > 1) {
-			world.setBlockState(pos, state.with(SERVINGS, servings - 1), Block.NOTIFY_ALL);
+			world.setBlock(pos, state.setValue(SERVINGS, servings - 1), Block.UPDATE_ALL);
 		} else {
 			world.removeBlock(pos, false);
 		}
-		return ActionResult.SUCCESS;
+		return InteractionResult.SUCCESS;
 	}
 }

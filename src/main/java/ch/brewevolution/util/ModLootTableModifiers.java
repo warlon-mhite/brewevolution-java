@@ -2,20 +2,19 @@ package ch.brewevolution.util;
 
 import ch.brewevolution.block.ModBlocks;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.minecraft.item.Items;
-import net.minecraft.loot.LootPool;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.condition.InvertedLootCondition;
-import net.minecraft.loot.condition.MatchToolLootCondition;
-import net.minecraft.loot.condition.RandomChanceLootCondition;
-import net.minecraft.loot.entry.ItemEntry;
-import net.minecraft.loot.function.ExplosionDecayLootFunction;
-import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
-import net.minecraft.predicate.item.ItemPredicate;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.util.Identifier;
-
+import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.ApplyExplosionDecay;
+import net.minecraft.world.level.storage.loot.predicates.InvertedLootItemCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
+import net.minecraft.world.level.storage.loot.predicates.MatchTool;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import java.util.Set;
 
 /**
@@ -35,11 +34,11 @@ public class ModLootTableModifiers {
 	/** Matches the 10% the legacy break handler rolled. */
 	private static final float SEED_CHANCE = 0.1f;
 
-	private static final Set<RegistryKey<LootTable>> GRASS = Set.of(
+	private static final Set<ResourceKey<LootTable>> GRASS = Set.of(
 			grass("short_grass"), grass("tall_grass"));
 
-	private static RegistryKey<LootTable> grass(String name) {
-		return RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.ofVanilla("blocks/" + name));
+	private static ResourceKey<LootTable> grass(String name) {
+		return ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace("blocks/" + name));
 	}
 
 	public static void register() {
@@ -47,14 +46,14 @@ public class ModLootTableModifiers {
 			if (!source.isBuiltin() || !GRASS.contains(key)) {
 				return;
 			}
-			tableBuilder.pool(LootPool.builder()
-					.rolls(ConstantLootNumberProvider.create(1f))
-					.conditionally(InvertedLootCondition.builder(MatchToolLootCondition.builder(
-							ItemPredicate.Builder.create()
-									.items(Items.SHEARS))))
-					.conditionally(RandomChanceLootCondition.builder(SEED_CHANCE))
-					.with(ItemEntry.builder(ModBlocks.HOPS_SEEDS))
-					.apply(ExplosionDecayLootFunction.builder())
+			tableBuilder.pool(LootPool.lootPool()
+					.setRolls(ConstantValue.exactly(1f))
+					.when(InvertedLootItemCondition.invert(MatchTool.toolMatches(
+							ItemPredicate.Builder.item()
+									.of(Items.SHEARS))))
+					.when(LootItemRandomChanceCondition.randomChance(SEED_CHANCE))
+					.add(LootItem.lootTableItem(ModBlocks.HOPS_SEEDS))
+					.apply(ApplyExplosionDecay.explosionDecay())
 					.build());
 		});
 	}

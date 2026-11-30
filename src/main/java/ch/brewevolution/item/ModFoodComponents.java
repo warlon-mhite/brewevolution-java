@@ -1,7 +1,7 @@
 package ch.brewevolution.item;
 
-import net.minecraft.component.type.FoodComponent;
-import net.minecraft.item.ItemConvertible;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.level.ItemLike;
 
 /**
  * Nutrition carried over from the legacy workspace, with two corrections.
@@ -11,35 +11,35 @@ import net.minecraft.item.ItemConvertible;
  * golden carrot. Those two are normalised here; every other value is the original's.
  *
  * <p>On 1.21.1 the empty vessel is returned by the food component itself
- * ({@code usingConvertsTo}); 1.21.2 moved that onto {@code Item.Settings.useRemainder}, and
+ * ({@code FoodProperties.Builder.usingConvertsTo}); 1.21.2 moved that onto {@code Item.Properties}, and
  * per-drink consume times only became configurable with the consumable component in the same
  * release, so every drink here takes the default 1.6 seconds.
  */
 public class ModFoodComponents {
-	public static final FoodComponent CHEESE = new FoodComponent.Builder()
+	public static final FoodProperties CHEESE = new FoodProperties.Builder()
 			.nutrition(2).saturationModifier(0.5f).build();
-	public static final FoodComponent DRIED_BREAD = new FoodComponent.Builder()
+	public static final FoodProperties DRIED_BREAD = new FoodProperties.Builder()
 			.nutrition(3).saturationModifier(0.6f).build();
-	public static final FoodComponent DRIED_BREAD_SLICE = new FoodComponent.Builder()
+	public static final FoodProperties DRIED_BREAD_SLICE = new FoodProperties.Builder()
 			.nutrition(1).saturationModifier(0.3f).build();
 
-	public static FoodComponent beer(ItemConvertible empty) {
+	public static FoodProperties beer(ItemLike empty) {
 		return drink(1, 0.2f, empty);
 	}
 
-	public static FoodComponent kvass(ItemConvertible empty) {
+	public static FoodProperties kvass(ItemLike empty) {
 		return drink(1, 0.2f, empty);
 	}
 
-	public static FoodComponent mead(ItemConvertible empty) {
+	public static FoodProperties mead(ItemLike empty) {
 		return drink(1, 0.1f, empty);
 	}
 
-	public static FoodComponent cider(ItemConvertible empty) {
+	public static FoodProperties cider(ItemLike empty) {
 		return drink(4, 0.3f, empty);
 	}
 
-	public static FoodComponent calvados(ItemConvertible empty) {
+	public static FoodProperties calvados(ItemLike empty) {
 		return drink(1, 0.1f, empty);
 	}
 
@@ -48,13 +48,13 @@ public class ModFoodComponents {
 	 * empty-stomach rule (a shot on an empty stomach part-fills it, so the next one scales lower),
 	 * but that is how the mod has always played and it is one number to change if you disagree.
 	 */
-	public static FoodComponent spirit(ItemConvertible empty) {
+	public static FoodProperties spirit(ItemLike empty) {
 		return drink(4, 0.3f, empty);
 	}
 
 	/** Drinks are always drinkable — you do not need to be hungry to have one. */
-	private static FoodComponent drink(int nutrition, float saturation, ItemConvertible empty) {
-		return new FoodComponent.Builder()
+	private static FoodProperties drink(int nutrition, float saturation, ItemLike empty) {
+		return new FoodProperties.Builder()
 				.nutrition(nutrition).saturationModifier(saturation)
 				.alwaysEdible().usingConvertsTo(empty).build();
 	}
