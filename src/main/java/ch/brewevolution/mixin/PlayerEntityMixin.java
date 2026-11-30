@@ -2,7 +2,7 @@ package ch.brewevolution.mixin;
 
 import ch.brewevolution.effect.Intoxication;
 import net.minecraft.component.type.FoodComponent;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,14 +26,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * crash on world load rather than a mod that looks fine and never gets anyone drunk, which is the
  * right way round — and {@code fabric.mod.json} pins Minecraft to a single version so a bump has to
  * be deliberate.
+ *
+ * <p>The target is the <b>player's</b> {@code eatFood}, at {@code HEAD}: it feeds the hunger bar and
+ * only then calls up to {@code LivingEntity.eatFood}, so a hook on the living entity reads a stomach
+ * the drink has already filled. The empty-stomach rule needs the hunger before the drink's own
+ * {@code FoodComponent} lands; moving the injection would silently weaken it. Only players get
+ * drunk, so nothing else needs the hook.
  */
-@Mixin(LivingEntity.class)
-public class LivingEntityMixin {
+@Mixin(PlayerEntity.class)
+public class PlayerEntityMixin {
 	@Inject(method = "eatFood", at = @At("HEAD"))
 	private void brewevolution$intoxicate(World world, ItemStack stack, FoodComponent food,
 			CallbackInfoReturnable<ItemStack> cir) {
 		if (Intoxication.isAlcoholic(stack)) {
-			Intoxication.drink(world, (LivingEntity) (Object) this, stack);
+			Intoxication.drink(world, (PlayerEntity) (Object) this, stack);
 		}
 	}
 }
