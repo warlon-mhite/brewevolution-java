@@ -19,8 +19,6 @@ Develop on `main` and cherry-pick back. The two branches diverge in registration
 block-entity persistence, the `Recipe` interface and client rendering — 1.21.1 predates both the
 consumable-component rework (1.21.2) and the storage API (1.21.6). The `1.21.1` commit message
 lists every difference. **Diff the branches after every fix**: a bug fixed here is not fixed there.
-`1.21.1` is currently behind: the latest batch of machine, balance and drinking fixes on `main` has
-not been carried over yet.
 
 ```
 ./gradlew build      # jar in build/libs, named brewevolution-<ver>+<mcver>.jar
