@@ -1,62 +1,6 @@
+// Declared once, here, so every loader's plugin loads in one classloader; each project applies its
+// own. Versions are literals because a plugins block cannot read gradle.properties.
 plugins {
-	id 'fabric-loom' version '1.14-SNAPSHOT'
-	id 'maven-publish'
-}
-
-// Jar name carries the MC version so the 1.21.1 and 1.21.11 builds are told apart:
-// brewevolution-1.0.0+1.21.11.jar
-version = "${project.mod_version}+${project.minecraft_version}"
-group = project.maven_group
-
-base {
-	archivesName = project.archives_base_name
-}
-
-repositories {
-	// Parchment: parameter names and javadoc over Mojang's names, the mappings NeoForge uses too.
-	maven {
-		name = 'ParchmentMC'
-		url = 'https://maven.parchmentmc.org'
-	}
-}
-
-dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	// Mojang's names, the same on Fabric and NeoForge, so one common module can serve both loaders.
-	mappings loom.layered {
-		officialMojangMappings()
-		parchment("org.parchmentmc.data:parchment-${project.parchment_minecraft}:${project.parchment_version}@zip")
-	}
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-}
-
-processResources {
-	inputs.property "version", project.version
-	inputs.property "minecraft_version", project.minecraft_version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": project.version, "minecraft_version": project.minecraft_version
-	}
-}
-
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
-}
-
-java {
-	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
-}
-
-publishing {
-	publications {
-		create("mavenJava", MavenPublication) {
-			artifactId = project.archives_base_name
-			from components.java
-		}
-	}
-	repositories {
-	}
+	id 'fabric-loom' version '1.14-SNAPSHOT' apply false
+	id 'net.neoforged.moddev' version '2.0.148' apply false
 }
