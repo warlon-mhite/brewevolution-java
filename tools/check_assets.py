@@ -8,6 +8,7 @@ resource tree and resolves the references instead.
 Run: python3 tools/check_assets.py   (from the repository root)
 """
 import json
+import re
 import sys
 
 import layout
@@ -192,6 +193,18 @@ def check_mod_metadata(errors):
         for name in mixins.get("mixins", []) + mixins.get("client", []):
             if layout.java_file(package, name) is None:
                 errors.append(f"{config}: mixin {name} has no source file")
+
+    # NeoForge's manifest: the same Minecraft, and the same mixin configs as Fabric's -- a config one
+    # loader forgets is a mechanic that silently does nothing there.
+    if layout.NEOFORGE_MODS_TOML.exists():
+        neo_range = properties["neo_minecraft_range"]
+        if not neo_range.startswith(f"[{mc_version},"):
+            errors.append(f"neo_minecraft_range {neo_range} does not start at {mc_version}")
+        toml = layout.NEOFORGE_MODS_TOML.read_text()
+        neo_mixins = set(re.findall(r'^config="([^"]+)"', toml, re.MULTILINE))
+        if neo_mixins != set(mod_json.get("mixins", [])):
+            errors.append(f"neoforge.mods.toml lists mixin configs {sorted(neo_mixins)}, "
+                          f"fabric.mod.json {sorted(mod_json.get('mixins', []))}")
 
 
 def check_lang(errors):

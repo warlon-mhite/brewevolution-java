@@ -1,0 +1,56 @@
+package ch.brewevolution.neoforge.client;
+
+import ch.brewevolution.BrewevolutionClient;
+import ch.brewevolution.neoforge.Pending;
+import ch.brewevolution.platform.client.ClientRegistration;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
+/**
+ * Each of these has an event of its own on NeoForge, fired once while the client starts; the mod's
+ * client registers in one pass ({@link BrewevolutionClient#init}). That pass runs at the first of these
+ * events -- after the game's registries are done, so every block and menu type exists -- and each event
+ * then takes what was left for it ({@link Pending}).
+ */
+public final class NeoForgeClientRegistration implements ClientRegistration {
+	private final Pending<FMLClientSetupEvent> blockLayers = new Pending<>("block render layers");
+	private final Pending<RegisterMenuScreensEvent> screens = new Pending<>("menu screens");
+	private boolean registered;
+
+	/** Listens for every event the client's registrations go to; called by the client's entry point. */
+	void listen(IEventBus modBus) {
+		modBus.addListener(FMLClientSetupEvent.class, event -> {
+			init();
+			// The render-layer table is a plain map, read off the render thread: written on the main one.
+			event.enqueueWork(() -> blockLayers.handOver(event));
+		});
+		modBus.addListener(RegisterMenuScreensEvent.class, event -> init().screens.handOver(event));
+	}
+
+	private synchronized NeoForgeClientRegistration init() {
+		if (!registered) {
+			registered = true;
+			BrewevolutionClient.init();
+		}
+		return this;
+	}
+
+	@Override
+	public void blockLayer(Block block, ChunkSectionLayer layer) {
+		blockLayers.add(event -> ItemBlockRenderTypes.setRenderLayer(block, layer));
+	}
+
+	@Override
+	public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void menuScreen(
+			MenuType<? extends M> type, ScreenFactory<M, U> screen) {
+		screens.add(event -> event.register(type, screen::create));
+	}
+}

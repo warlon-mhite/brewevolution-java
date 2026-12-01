@@ -20,6 +20,8 @@ RESOURCES = (ROOT / "common" if SPLIT else ROOT) / "src/main/resources"
 # Every directory of main Java sources: common's and each loader's.
 JAVA_DIRS = [_project(name) / "src/main/java" for name in (["common"] + LOADERS if SPLIT else ["fabric"])]
 FABRIC_MOD_JSON = _project("fabric") / "src/main/resources/fabric.mod.json"
+# Absent on a line that has no NeoForge project.
+NEOFORGE_MODS_TOML = ROOT / "neoforge/src/main/resources/META-INF/neoforge.mods.toml"
 
 
 def properties():

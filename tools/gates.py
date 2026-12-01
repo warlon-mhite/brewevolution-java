@@ -9,6 +9,8 @@ Cheapest first, so a failure shows early:
     machines' tags, the mod's metadata against gradle.properties;
   - build: every project, and each loader's jar holding what a player's game loads first (the
     manifest, the entry point, the mixin config, the platform implementations);
+  - data: NeoForge's data run, from cold, leaving its committed output unchanged (the compost data map
+    is written from the same calls Fabric's registry takes);
   - server: tools/server_check.py on each loader's dev server -- every machine run for real, the grass
     loot hook rolled, and any WARN or ERROR nobody expected in the log fails it.
 
@@ -35,7 +37,19 @@ JAR_ENTRIES = {
                "META-INF/services/ch.brewevolution.platform.Menus",
                "META-INF/services/ch.brewevolution.platform.client.ClientRegistration",
                "ch/brewevolution/Brewevolution.class"],
+    "neoforge": ["META-INF/neoforge.mods.toml", "brewevolution.mixins.json",
+                 "ch/brewevolution/neoforge/BrewevolutionNeoForge.class",
+                 "ch/brewevolution/neoforge/client/BrewevolutionNeoForgeClient.class",
+                 "META-INF/services/ch.brewevolution.platform.Registration",
+                 "META-INF/services/ch.brewevolution.platform.Events",
+                 "META-INF/services/ch.brewevolution.platform.Menus",
+                 "META-INF/services/ch.brewevolution.platform.client.ClientRegistration",
+                 "data/neoforge/data_maps/item/compostables.json",
+                 "ch/brewevolution/Brewevolution.class"],
 }
+# The files only NeoForge reads, written by its data run from the calls the mod makes at start: the run
+# is repeated from cold and must leave the committed copy exactly as it is.
+NEOFORGE_GENERATED = "neoforge/src/generated/resources"
 
 
 def run(name, command):
@@ -73,6 +87,27 @@ def gate_build():
                            for jar in jars.values()), took
 
 
+def gate_data():
+    if "neoforge" not in layout.LOADERS:
+        return True, "no neoforge project on this line", 0.0
+    generated = layout.ROOT / NEOFORGE_GENERATED
+    subprocess.run(["rm", "-rf", str(generated / ".cache")], check=True)
+    ok, output, took = run("data", ["./gradlew", "--console=plain", ":neoforge:runData"])
+    if not ok:
+        return False, "neoforge runData failed", took
+    files = [p for p in generated.rglob("*") if p.is_file() and ".cache" not in p.parts]
+    if not files:
+        return False, f"{NEOFORGE_GENERATED} is empty after the data run", took
+    # Against the index, so the gate also runs before the files are committed, once they are staged;
+    # an untracked file shows as "??", a changed one with its second column set.
+    status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all", "--", NEOFORGE_GENERATED],
+                            cwd=layout.ROOT, capture_output=True, text=True).stdout
+    changed = [line for line in status.splitlines() if line[1] != " " and ".cache/" not in line]
+    if changed:
+        return False, "the data run changed the committed files: " + "; ".join(changed), took
+    return True, f"{len(files)} NeoForge data file(s) regenerated, none changed", took
+
+
 def gate_server():
     ok, output, took = run("server", [sys.executable, "tools/server_check.py"])
     lines = [l for l in output.splitlines() if re.match(r"^\w+: \d+ machines run", l)]
@@ -86,7 +121,7 @@ def main():
 
     gates = [("resources", gate_resources)]
     if not args.quick:
-        gates += [("build", gate_build), ("server", gate_server)]
+        gates += [("build", gate_build), ("data", gate_data), ("server", gate_server)]
 
     results = []
     for name, gate in gates:
