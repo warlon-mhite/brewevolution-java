@@ -1,4 +1,4 @@
-# Brewevolution — Fabric
+# Brewevolution — Fabric and NeoForge
 
 Grow hops, ferment beer, cider, mead and kvass in the beer barrel, distil vodka, rum, liqueur and
 calvados in the alambic, and deal with the consequences.
@@ -10,13 +10,13 @@ This is a rewrite of the original Brewevolution 0.2.1, an MCreator mod for Forge
 One branch per Minecraft version, which is the strategy the Fabric docs recommend for a small
 number of targets.
 
-| Branch | Minecraft | Parchment | Loader | Fabric API |
-|---|---|---|---|---|
-| `main` | 1.21.11 | 2025.12.20 | 0.18.2 | 0.139.4+1.21.11 |
-| `1.21.1` | 1.21.1 | 2024.11.17 | 0.16.5 | 0.103.0+1.21.1 |
+| Branch | Minecraft | Parchment | Fabric Loader | Fabric API | NeoForge |
+|---|---|---|---|---|---|
+| `main` | 1.21.11 | 2025.12.20 | 0.18.2 | 0.139.4+1.21.11 | 21.11.45 |
+| `1.21.1` | 1.21.1 | 2024.11.17 | 0.16.5 | 0.103.0+1.21.1 | 21.1.209 |
 
 The code is written in Mojang's names, with Parchment's parameter names and javadoc on top: the
-names NeoForge uses too, so one common module can later serve both loaders.
+names NeoForge uses too, so one common module serves both loaders.
 
 Develop on `main` and cherry-pick back. The two branches diverge in registration, food components,
 block-entity persistence, the `Recipe` interface and client rendering — 1.21.1 predates both the
@@ -25,16 +25,22 @@ lists every difference. **Diff the branches after every fix**: a bug fixed here 
 
 The build is three projects. `common/` is the mod on plain Minecraft and compiles against vanilla
 alone, so nothing in it can reach a loader by accident; what a loader does its own way (a block
-entity type, a creative tab, a menu that carries data, a loot table as it loads) is asked of the
-interfaces in `ch.brewevolution.platform`. `fabric/` holds Fabric's entry points and its side of
-those interfaces, and compiles common's sources into its own jar.
+entity type, a creative tab, a menu that carries data, a loot table as it loads, compost chances)
+is asked of the interfaces in `ch.brewevolution.platform`. `fabric/` and `neoforge/` each hold their
+loader's entry points and its side of those interfaces, and compile common's sources into their own
+jar. A change to the mod is made once, in `common/`, and both jars carry it; a new platform method is
+implemented on both loaders in the same commit.
 
 ```
 ./gradlew build                 # fabric/build/libs/brewevolution-fabric-<ver>+<mcver>.jar
-./gradlew :fabric:runClient
+                                # neoforge/build/libs/brewevolution-neoforge-<ver>+<mcver>.jar
+./gradlew :fabric:runClient     # name the project: a bare runClient starts both loaders in turn
+./gradlew :neoforge:runClient
 ./gradlew :fabric:runServer     # boots a dedicated server: the cheapest proof every registration works
+./gradlew :neoforge:runServer
+./gradlew :neoforge:runData     # NeoForge's compost data map, from the same calls Fabric's registry takes
 python3 tools/check_assets.py   # resolves every resource reference; run before committing
-python3 tools/gates.py          # every gate in one table: resources, build, a server running every machine
+python3 tools/gates.py          # every gate in one table: resources, both jars, the data run, each loader's server running every machine
 python3 tools/twins.py 1.21.1   # what one Minecraft line has that the other has not taken yet
 ```
 

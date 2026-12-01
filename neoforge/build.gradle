@@ -1,0 +1,69 @@
+// NeoForge's jar: common's sources and resources, compiled here, plus NeoForge's entry points, its side
+// of the platform interfaces, and the few data files only NeoForge reads.
+plugins {
+	id 'multiloader-loader'
+	id 'net.neoforged.moddev'
+}
+
+def generated = file('src/generated/resources')
+
+neoForge {
+	version = neo_version
+	parchment {
+		minecraftVersion = parchment_minecraft
+		mappingsVersion = parchment_version
+	}
+
+	mods {
+		brewevolution {
+			sourceSet sourceSets.main
+		}
+	}
+
+	runs {
+		client {
+			client()
+		}
+		server {
+			server()
+			programArgument '--nogui'
+		}
+		// The files only NeoForge reads -- the compost data map -- written from the same calls Fabric's
+		// registries take, so the two jars cannot drift apart:
+		//   ./gradlew :neoforge:runData
+		data {
+			data()
+			programArguments.addAll('--mod', 'brewevolution', '--all', '--output', generated.absolutePath)
+		}
+		configureEach {
+			logLevel = org.slf4j.event.Level.INFO
+		}
+	}
+}
+
+sourceSets.main.resources.srcDir generated
+
+// The server's console, as on Fabric: what is typed (or piped, by tools/server_check.py) reaches it.
+// ModDevGradle's run task leaves the game's stdin unconnected otherwise.
+tasks.matching { it.name == 'runServer' }.configureEach {
+	standardInput = System.in
+}
+
+def manifest = [version: version, name: mod_name, description: mod_description,
+		minecraft_range: neo_minecraft_range, neo_version_range: neo_version_range]
+tasks.named('processResources', ProcessResources) {
+	inputs.properties manifest
+	filesMatching('META-INF/neoforge.mods.toml') {
+		expand manifest
+	}
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = base.archivesName.get()
+			// NeoForge runs Mojang's names, so the plain jar is what a consumer needs.
+			from components.java
+		}
+	}
+}

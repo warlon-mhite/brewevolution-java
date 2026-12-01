@@ -10,6 +10,9 @@ run/
 remappedSrc/
 src/main/generated/.cache/
 
+# Datagen hash cache (not part of the mod)
+neoforge/src/generated/resources/.cache/
+
 # IDE
 .idea/
 *.iml

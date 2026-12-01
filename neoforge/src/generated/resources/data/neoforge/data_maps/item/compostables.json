@@ -1,0 +1,19 @@
+{
+  "values": {
+    "brewevolution:crushed_apple": {
+      "chance": 0.5
+    },
+    "brewevolution:dried_bread": {
+      "chance": 0.85
+    },
+    "brewevolution:dried_bread_slice": {
+      "chance": 0.3
+    },
+    "brewevolution:hops": {
+      "chance": 0.5
+    },
+    "brewevolution:hops_seeds": {
+      "chance": 0.3
+    }
+  }
+}

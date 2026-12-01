@@ -3,7 +3,8 @@
 	"package": "ch.brewevolution.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"PlayerEntityMixin"
+		"PlayerEntityMixin",
+		"ReloadableServerRegistriesMixin"
 	],
 	"client": [
 	],

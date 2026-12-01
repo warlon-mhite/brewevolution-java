@@ -58,6 +58,16 @@ EXPECTED_LOG = [
     # a slow machine running the first tick of a sprint
     re.compile(r"Can't keep up! Is the server overloaded\?"),
 ]
+# What only one loader's dev server says. NeoForge's dev run sets SharedConstants.IS_RUNNING_IN_IDE, so
+# vanilla checks every command for ambiguous arguments at start and lists its own /tp and /waypoint ones.
+EXPECTED_LOG_BY_LOADER = {
+    "neoforge": [
+        re.compile(r"\[minecraft/Commands\]: Ambiguity between arguments \[(teleport|waypoint), "),
+        # NeoForge 21.1 serves vanilla's own resources out of its union filesystem, a scheme vanilla
+        # does not expect
+        re.compile(r"\[minecraft/VanillaPackResourcesBuilder\]: Assets URL 'union:.*' uses unexpected schema"),
+    ],
+}
 
 # Fabric API warns once about item tags no language names, which a recipe viewer then shows as a raw
 # id; the server is asked for the list, and only these may be on it. Hops seeds sit in c:seeds
@@ -72,7 +82,9 @@ class Server:
         run.mkdir(parents=True, exist_ok=True)
         (run / "eula.txt").write_text("eula=true\n")
         (run / "server.properties").write_text(
-            f"server-port={port}\nonline-mode=false\nlevel-type=minecraft\\:flat\n"
+            # server-ip: this box has IPv6 off, and NeoForge's server binding the wildcard address dies
+            # with "Address family not supported".
+            f"server-port={port}\nserver-ip=127.0.0.1\nonline-mode=false\nlevel-type=minecraft\\:flat\n"
             # The classic flat layers, spelt out: left empty, the game logs an ERROR and falls back.
             f"generator-settings={FLAT}\n"
             "generate-structures=false\nspawn-monsters=false\nspawn-protection=0\nmotd=server-check\n")
@@ -170,7 +182,7 @@ def check(loader, port):
     unnamed = untranslated_tags(server.log)
     problems += [f"item tag {tag} has no translation" for tag in sorted(unnamed - KNOWN_UNTRANSLATED_TAGS)]
     unexpected = [line for line in server.log if re.search(r"/(WARN|ERROR)\]", line)
-                  and not any(p.search(line) for p in EXPECTED_LOG)
+                  and not any(p.search(line) for p in EXPECTED_LOG + EXPECTED_LOG_BY_LOADER.get(loader, []))
                   and not (TAG_WARNING in line and unnamed <= KNOWN_UNTRANSLATED_TAGS)]
     problems += [f"log: {line}" for line in unexpected]
     print(f"{loader}: {len(MACHINES)} machines run, {GRASS_ROLLS} grass rolls, "
