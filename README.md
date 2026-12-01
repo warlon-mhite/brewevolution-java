@@ -34,7 +34,13 @@ those interfaces, and compiles common's sources into its own jar.
 ./gradlew :fabric:runClient
 ./gradlew :fabric:runServer     # boots a dedicated server: the cheapest proof every registration works
 python3 tools/check_assets.py   # resolves every resource reference; run before committing
+python3 tools/gates.py          # every gate in one table: resources, build, a server running every machine
+python3 tools/twins.py 1.21.1   # what one Minecraft line has that the other has not taken yet
 ```
+
+A change made on one line is carried to the other as a twin under the same subject; a change that
+belongs to one Minecraft only says so with a `Line-only: <version>` trailer. `tools/jar_compare.py`
+compares two builds class by class, for a change that should not change the mod.
 
 There is no `runDatagen`. Every model here is hand-authored geometry inherited from the MCreator
 workspace, which no provider can express, so the blockstates, models, loot tables and recipes are
