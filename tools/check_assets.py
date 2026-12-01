@@ -128,6 +128,19 @@ def check_data_ids(errors):
                 errors.append(f"{path.relative_to(ROOT)}: unknown id {NS}:{name}")
 
 
+def ingredient_ids(value):
+    """An ingredient as the ids it names, '#'-prefixed for tags, in either syntax.
+
+    1.21.2 turned ingredients into plain strings (`"minecraft:apple"`, `"#c:crops"`); 1.21.1 still
+    writes objects (`{"item": ...}`, `{"tag": ...}`). Both can also be a list of alternatives.
+    """
+    if isinstance(value, list):
+        return [i for v in value for i in ingredient_ids(v)]
+    if isinstance(value, dict):
+        return ["#" + value["tag"]] if "tag" in value else [value["item"]]
+    return [value]
+
+
 def check_fermenting_recipes(errors):
     """The machine routes items by tag, so a recipe and the tags have to agree.
 
@@ -142,15 +155,16 @@ def check_fermenting_recipes(errors):
         if recipe.get("type") != f"{NS}:fermenting":
             continue
         liquid = recipe.get("liquid")
-        if liquid and liquid not in liquids:
-            errors.append(f"recipe/{path.name}: liquid {liquid} is not in #{NS}:machine_liquids")
+        for name in ingredient_ids(liquid) if liquid else []:
+            if name not in liquids:
+                errors.append(f"recipe/{path.name}: liquid {name} is not in #{NS}:machine_liquids")
         if "container" in recipe and not liquid:
             errors.append(f"recipe/{path.name}: has a container but no liquid to return it for")
         for entry in recipe.get("inputs", []):
-            ingredient = entry["ingredient"]
-            if not ingredient.startswith("#") and ingredient in liquids:
-                errors.append(f"recipe/{path.name}: {ingredient} is a liquid, so it can never "
-                              f"reach a solid slot")
+            for ingredient in ingredient_ids(entry["ingredient"]):
+                if not ingredient.startswith("#") and ingredient in liquids:
+                    errors.append(f"recipe/{path.name}: {ingredient} is a liquid, so it can never "
+                                  f"reach a solid slot")
 
 
 def check_mod_metadata(errors):
