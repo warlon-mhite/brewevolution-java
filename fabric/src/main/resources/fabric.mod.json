@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "brewevolution",
+	"version": "${version}",
+	"name": "${name}",
+	"description": "${description}",
+	"authors": [ "Walon Mhite", "Eusfred" ],
+	"contact": {
+		"homepage": "https://www.curseforge.com/minecraft/mc-mods/brewevolution"
+	},
+	"license": "ARR",
+	"icon": "assets/brewevolution/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [ "ch.brewevolution.fabric.BrewevolutionFabric" ],
+		"client": [ "ch.brewevolution.fabric.client.BrewevolutionFabricClient" ]
+	},
+	"mixins": [ "brewevolution.mixins.json" ],
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "${minecraft_range}",
+		"java": ">=21",
+		"fabric-api": ">=${fabric_api_floor}"
+	}
+}

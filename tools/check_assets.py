@@ -5,13 +5,14 @@ A missing texture or a model pointing at a file that was renamed does not fail t
 in-game as a purple-and-black cube, or as a crash on world load for a bad recipe id. This walks the
 resource tree and resolves the references instead.
 
-Run: python3 tools/check_assets.py   (from the Fabric/ directory)
+Run: python3 tools/check_assets.py   (from the repository root)
 """
 import json
-import pathlib
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources"
+import layout
+
+ROOT = layout.RESOURCES
 ASSETS = ROOT / "assets/brewevolution"
 DATA = ROOT / "data/brewevolution"
 NS = "brewevolution"
@@ -93,7 +94,7 @@ def check_orphan_textures(errors):
             if texture.startswith(f"{NS}:"):
                 referenced.add(texture.split(":", 1)[1])
     # GUI backgrounds and sprites are named in Java, not in any model.
-    for path in (ROOT.parent / "java").rglob("*.java"):
+    for path in (p for directory in layout.JAVA_DIRS for p in directory.rglob("*.java")):
         text = path.read_text()
         for part in text.split('id("textures/')[1:]:
             referenced.add(part.split('"')[0].removesuffix(".png"))
@@ -159,14 +160,14 @@ def check_mod_metadata(errors):
     brought its `"minecraft": "~1.21.11"` range and its mixin class name across, and the mod then
     refused to load on 1.21.1 — a failure that only shows up when the game boots.
     """
-    src = ROOT.parent.parent.parent  # Fabric/, three up from src/main/resources
-    properties = dict(
-        line.split("=", 1) for line in (src / "gradle.properties").read_text().splitlines()
-        if "=" in line and not line.startswith("#"))
-    mc_version = properties["minecraft_version"].strip()
+    properties = layout.properties()
+    mc_version = properties["minecraft_version"]
 
-    mod_json = json.loads((ROOT / "fabric.mod.json").read_text())
+    mod_json = json.loads(layout.FABRIC_MOD_JSON.read_text())
     declared = mod_json["depends"]["minecraft"]
+    if declared == "${minecraft_range}":
+        # Filled in from gradle.properties when the jar is built.
+        declared = properties["fabric_minecraft_range"]
     if mc_version not in declared:
         errors.append(f"fabric.mod.json depends on minecraft {declared} "
                       f"but gradle.properties builds {mc_version}")
@@ -175,7 +176,7 @@ def check_mod_metadata(errors):
         mixins = json.loads((ROOT / config).read_text())
         package = mixins["package"].replace(".", "/")
         for name in mixins.get("mixins", []) + mixins.get("client", []):
-            if not (src / "src/main/java" / package / f"{name}.java").exists():
+            if layout.java_file(package, name) is None:
                 errors.append(f"{config}: mixin {name} has no source file")
 
 

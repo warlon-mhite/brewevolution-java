@@ -1,0 +1,37 @@
+// Fabric's jar: common's sources and resources, compiled and remapped here, plus Fabric's entry
+// points and its side of the platform interfaces.
+plugins {
+	id 'multiloader-loader'
+	id 'fabric-loom'
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	// Mojang's names, the same on Fabric and NeoForge, so one common module can serve both loaders.
+	mappings loom.layered {
+		officialMojangMappings()
+		parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
+	}
+	modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}
+
+def manifest = [version: version, name: mod_name, description: mod_description,
+		minecraft_range: fabric_minecraft_range, fabric_api_floor: fabric_api_floor]
+tasks.named('processResources', ProcessResources) {
+	inputs.properties manifest
+	filesMatching("fabric.mod.json") {
+		expand manifest
+	}
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = base.archivesName.get()
+			// loom's remapped jar plus the sources jar: the intermediary-named classes a running
+			// game actually has.
+			from components.java
+		}
+	}
+}

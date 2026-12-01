@@ -23,10 +23,16 @@ block-entity persistence, the `Recipe` interface and client rendering — 1.21.1
 consumable-component rework (1.21.2) and the storage API (1.21.6). The `1.21.1` commit message
 lists every difference. **Diff the branches after every fix**: a bug fixed here is not fixed there.
 
+The build is three projects. `common/` is the mod on plain Minecraft and compiles against vanilla
+alone, so nothing in it can reach a loader by accident; what a loader does its own way (a block
+entity type, a creative tab, a menu that carries data, a loot table as it loads) is asked of the
+interfaces in `ch.brewevolution.platform`. `fabric/` holds Fabric's entry points and its side of
+those interfaces, and compiles common's sources into its own jar.
+
 ```
-./gradlew build      # jar in build/libs, named brewevolution-<ver>+<mcver>.jar
-./gradlew runClient
-./gradlew runServer  # boots a dedicated server: the cheapest proof every registration works
+./gradlew build                 # fabric/build/libs/brewevolution-fabric-<ver>+<mcver>.jar
+./gradlew :fabric:runClient
+./gradlew :fabric:runServer     # boots a dedicated server: the cheapest proof every registration works
 python3 tools/check_assets.py   # resolves every resource reference; run before committing
 ```
 
