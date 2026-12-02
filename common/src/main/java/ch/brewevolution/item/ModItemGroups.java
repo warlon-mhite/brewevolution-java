@@ -40,7 +40,6 @@ public class ModItemGroups {
 
 						entries.accept(ModBlocks.MUG);
 						entries.accept(ModBlocks.GLASS);
-						entries.accept(ModItems.HORN);
 						entries.accept(ModItems.EMPTY_BOTTLE);
 
 						entries.accept(ModBlocks.BEER_MUG);

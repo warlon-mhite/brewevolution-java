@@ -7,13 +7,14 @@
       "count": 2
     },
     {
-      "ingredient": "brewevolution:horn",
-      "count": 2
+      "ingredient": "minecraft:goat_horn",
+      "count": 1,
+      "vessel": true
     }
   ],
   "result": {
     "id": "brewevolution:mead_horn",
-    "count": 2
+    "count": 1
   },
   "time": 18000,
   "liquid": "minecraft:water_bucket",

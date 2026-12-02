@@ -114,8 +114,17 @@ def check_paintings(errors):
             errors.append(f"painting_variant/{path.name}: texture {asset} missing")
 
 
+def collect_component_names():
+    """Data component ids, as `ModComponents` registers them; a loot table copies them by name."""
+    names = set()
+    for path in (p for directory in layout.JAVA_DIRS for p in directory.rglob("ModComponents.java")):
+        for part in path.read_text().split('register("')[1:]:
+            names.add(part.split('"')[0])
+    return names
+
+
 def check_data_ids(errors):
-    known = collect_ids() | collect_tag_names() | {"hops_crop", "hops_seeds"}
+    known = collect_ids() | collect_tag_names() | collect_component_names() | {"hops_crop", "hops_seeds"}
     for path in DATA.rglob("*.json"):
         if path.parent.name == "painting_variant":
             continue  # handled by check_paintings, whose ids are textures

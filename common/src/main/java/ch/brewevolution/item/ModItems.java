@@ -17,7 +17,6 @@ public class ModItems {
 			settings -> new Item(settings.stacksTo(1)));
 	public static final Item MOLASSES = register("molasses", Item::new);
 	public static final Item EMPTY_BOTTLE = register("empty_bottle", Item::new);
-	public static final Item HORN = register("horn", Item::new);
 
 	public static final Item CHEESE = register("cheese",
 			settings -> new Item(settings.food(ModFoodComponents.CHEESE)));

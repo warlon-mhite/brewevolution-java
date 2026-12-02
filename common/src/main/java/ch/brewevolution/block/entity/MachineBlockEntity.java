@@ -1,5 +1,8 @@
 package ch.brewevolution.block.entity;
 
+import ch.brewevolution.component.ModComponents;
+import ch.brewevolution.component.Vessel;
+import ch.brewevolution.recipe.CountedIngredient;
 import ch.brewevolution.recipe.FermentingRecipe;
 import ch.brewevolution.recipe.FermentingRecipeInput;
 import ch.brewevolution.recipe.MachineType;
@@ -318,8 +321,13 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Imp
 	}
 
 	private boolean canAcceptOutput(FermentingRecipe recipe) {
+		int[] assignment = recipe.assignSolids(input().solids());
+		if (assignment == null) {
+			// craft() refuses this batch anyway: nothing to make room for.
+			return true;
+		}
 		ItemStack output = inventory.get(OUTPUT_SLOT);
-		ItemStack result = recipe.result();
+		ItemStack result = result(recipe, assignment);
 		if (output.isEmpty()) {
 			return true;
 		}
@@ -357,6 +365,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Imp
 		if (!recipe.matchesLiquid(liquid)) {
 			return false;
 		}
+		// Before anything is consumed: the vessel is copied from the stack about to be spent.
+		ItemStack result = result(recipe, assignment);
 
 		// Consume exactly what the recipe asked for, from the slots the match itself picked.
 		for (int i = 0; i < assignment.length; i++) {
@@ -369,11 +379,28 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Imp
 
 		ItemStack output = inventory.get(OUTPUT_SLOT);
 		if (output.isEmpty()) {
-			inventory.set(OUTPUT_SLOT, recipe.result().copy());
+			inventory.set(OUTPUT_SLOT, result);
 		} else {
-			output.grow(recipe.result().getCount());
+			output.grow(result.getCount());
 		}
 		return true;
+	}
+
+	/**
+	 * What this batch makes: the recipe's result, carrying the item it is served in when the recipe
+	 * marks an input as the vessel. The goat horn that went into the barrel rides on the mead horn
+	 * and comes back, variant and all, when the last serving is drunk.
+	 */
+	private ItemStack result(FermentingRecipe recipe, int[] assignment) {
+		ItemStack result = recipe.result().copy();
+		List<CountedIngredient> inputs = recipe.inputs();
+		for (int i = 0; i < inputs.size(); i++) {
+			if (inputs.get(i).vessel()) {
+				ItemStack vessel = inventory.get(SOLID_SLOTS[assignment[i]]);
+				result.set(ModComponents.VESSEL, new Vessel(vessel.copyWithCount(1)));
+			}
+		}
+		return result;
 	}
 
 	/**
