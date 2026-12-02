@@ -1,33 +1,63 @@
 {
   "variants": {
-    "facing=north,hanging=false": {
+    "attached=false,facing=north,hanging=false": {
       "model": "brewevolution:block/beer_sign"
     },
-    "facing=east,hanging=false": {
+    "attached=false,facing=east,hanging=false": {
       "model": "brewevolution:block/beer_sign",
       "y": 90
     },
-    "facing=south,hanging=false": {
+    "attached=false,facing=south,hanging=false": {
       "model": "brewevolution:block/beer_sign",
       "y": 180
     },
-    "facing=west,hanging=false": {
+    "attached=false,facing=west,hanging=false": {
       "model": "brewevolution:block/beer_sign",
       "y": 270
     },
-    "facing=north,hanging=true": {
+    "attached=true,facing=north,hanging=false": {
+      "model": "brewevolution:block/beer_sign"
+    },
+    "attached=true,facing=east,hanging=false": {
+      "model": "brewevolution:block/beer_sign",
+      "y": 90
+    },
+    "attached=true,facing=south,hanging=false": {
+      "model": "brewevolution:block/beer_sign",
+      "y": 180
+    },
+    "attached=true,facing=west,hanging=false": {
+      "model": "brewevolution:block/beer_sign",
+      "y": 270
+    },
+    "attached=false,facing=north,hanging=true": {
       "model": "brewevolution:block/beer_sign_hanging"
     },
-    "facing=east,hanging=true": {
+    "attached=false,facing=east,hanging=true": {
       "model": "brewevolution:block/beer_sign_hanging",
       "y": 90
     },
-    "facing=south,hanging=true": {
+    "attached=false,facing=south,hanging=true": {
       "model": "brewevolution:block/beer_sign_hanging",
       "y": 180
     },
-    "facing=west,hanging=true": {
+    "attached=false,facing=west,hanging=true": {
       "model": "brewevolution:block/beer_sign_hanging",
+      "y": 270
+    },
+    "attached=true,facing=north,hanging=true": {
+      "model": "brewevolution:block/beer_sign_hanging_attached"
+    },
+    "attached=true,facing=east,hanging=true": {
+      "model": "brewevolution:block/beer_sign_hanging_attached",
+      "y": 90
+    },
+    "attached=true,facing=south,hanging=true": {
+      "model": "brewevolution:block/beer_sign_hanging_attached",
+      "y": 180
+    },
+    "attached=true,facing=west,hanging=true": {
+      "model": "brewevolution:block/beer_sign_hanging_attached",
       "y": 270
     }
   }
