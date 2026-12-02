@@ -1,7 +1,8 @@
 {
+  "ambientocclusion": false,
   "textures": {"particle": "brewevolution:block/hops_crop", "crop": "brewevolution:block/hops_crop"},
   "elements": [
-    {"from": [7.5, 0, 7.5], "to": [8.5, 32, 8.5], "faces": {
+    {"from": [7.5, 0, 7.5], "to": [8.5, 32, 8.5], "shade": false, "faces": {
       "north": {"uv": [0, 0, 0.25, 8], "texture": "#crop"},
       "east": {"uv": [0.25, 0.25, 0.5, 8.25], "texture": "#crop"},
       "south": {"uv": [0.5, 0.5, 0.75, 8.5], "texture": "#crop"},
@@ -9,7 +10,7 @@
       "up": {"uv": [0.5, 0.25, 0.25, 0], "texture": "#crop"},
       "down": {"uv": [1, 0.5, 0.75, 0.75], "texture": "#crop"}
     }},
-    {"from": [7, 0, 9], "to": [8, 1, 10], "faces": {
+    {"from": [7, 0, 9], "to": [8, 1, 10], "shade": false, "faces": {
       "north": {"uv": [4.5, 8.5, 4.75, 9.25], "texture": "#crop"},
       "east": {"uv": [4.75, 8.5, 5, 9.25], "texture": "#crop"},
       "south": {"uv": [8, 8.5, 8.25, 9.25], "texture": "#crop"},
