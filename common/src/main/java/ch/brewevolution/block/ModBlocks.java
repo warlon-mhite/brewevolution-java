@@ -9,6 +9,7 @@ import ch.brewevolution.block.custom.BottleBlock;
 import ch.brewevolution.block.custom.HopsCropBlock;
 import ch.brewevolution.block.custom.PressBlock;
 import ch.brewevolution.block.custom.VesselBlock;
+import ch.brewevolution.block.custom.WeatheringAlambicBlock;
 import ch.brewevolution.component.ModComponents;
 import ch.brewevolution.item.BottleItem;
 import ch.brewevolution.item.DrinkableBlockItem;
@@ -23,7 +24,9 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
@@ -79,9 +82,29 @@ public class ModBlocks {
 	public static final Block BEER_BARREL = register("beer_barrel",
 			new BeerBarrelBlock(BlockBehaviour.Properties.of().strength(2.5f).noOcclusion()
 					.sound(SoundType.WOOD)));
-	public static final Block ALAMBIC = register("alambic",
-			new AlambicBlock(BlockBehaviour.Properties.of().strength(3.5f).requiresCorrectToolForDrops().noOcclusion()
-					.sound(SoundType.METAL)));
+	// The alambic is copper and ages as vanilla's copper does: four stages, each with a waxed twin, with
+	// a copper block's hardness and sound and the map colours of each stage. "alambic" stays the bright
+	// one, the id old worlds hold.
+	public static final Block ALAMBIC = registerAlambic("alambic", WeatheringCopper.WeatherState.UNAFFECTED,
+			MapColor.COLOR_ORANGE, true);
+	public static final Block EXPOSED_ALAMBIC = registerAlambic("exposed_alambic",
+			WeatheringCopper.WeatherState.EXPOSED, MapColor.TERRACOTTA_LIGHT_GRAY, true);
+	public static final Block WEATHERED_ALAMBIC = registerAlambic("weathered_alambic",
+			WeatheringCopper.WeatherState.WEATHERED, MapColor.WARPED_STEM, true);
+	public static final Block OXIDIZED_ALAMBIC = registerAlambic("oxidized_alambic",
+			WeatheringCopper.WeatherState.OXIDIZED, MapColor.WARPED_NYLIUM, true);
+	public static final Block WAXED_ALAMBIC = registerAlambic("waxed_alambic",
+			WeatheringCopper.WeatherState.UNAFFECTED, MapColor.COLOR_ORANGE, false);
+	public static final Block WAXED_EXPOSED_ALAMBIC = registerAlambic("waxed_exposed_alambic",
+			WeatheringCopper.WeatherState.EXPOSED, MapColor.TERRACOTTA_LIGHT_GRAY, false);
+	public static final Block WAXED_WEATHERED_ALAMBIC = registerAlambic("waxed_weathered_alambic",
+			WeatheringCopper.WeatherState.WEATHERED, MapColor.WARPED_STEM, false);
+	public static final Block WAXED_OXIDIZED_ALAMBIC = registerAlambic("waxed_oxidized_alambic",
+			WeatheringCopper.WeatherState.OXIDIZED, MapColor.WARPED_NYLIUM, false);
+
+	/** Every alambic, unwaxed stages first and then their waxed twins, in ageing order. */
+	public static final Block[] ALAMBICS = {ALAMBIC, EXPOSED_ALAMBIC, WEATHERED_ALAMBIC, OXIDIZED_ALAMBIC,
+			WAXED_ALAMBIC, WAXED_EXPOSED_ALAMBIC, WAXED_WEATHERED_ALAMBIC, WAXED_OXIDIZED_ALAMBIC};
 	public static final Block PRESS = register("press",
 			new PressBlock(BlockBehaviour.Properties.of().strength(2.5f).noOcclusion()
 					.sound(SoundType.WOOD)));
@@ -98,6 +121,13 @@ public class ModBlocks {
 
 	private static BlockBehaviour.Properties vesselSettings() {
 		return BlockBehaviour.Properties.of().strength(0.3f).noOcclusion().sound(SoundType.GLASS);
+	}
+
+	private static Block registerAlambic(String name, WeatheringCopper.WeatherState stage, MapColor color,
+			boolean weathers) {
+		BlockBehaviour.Properties settings = BlockBehaviour.Properties.of().mapColor(color).strength(3.0f, 6.0f)
+				.requiresCorrectToolForDrops().noOcclusion().sound(SoundType.COPPER);
+		return register(name, weathers ? new WeatheringAlambicBlock(stage, settings) : new AlambicBlock(stage, settings));
 	}
 
 	private static Block registerVessel(String name) {

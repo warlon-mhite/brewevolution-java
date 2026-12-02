@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "waxed_weathered_alambic",
+  "ingredients": [
+    {
+      "item": "brewevolution:weathered_alambic"
+    },
+    {
+      "item": "minecraft:honeycomb"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "brewevolution:waxed_weathered_alambic"
+  }
+}

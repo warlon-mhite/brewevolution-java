@@ -8,7 +8,7 @@
   ],
   "key": {
     "0": {
-      "item": "minecraft:iron_block"
+      "item": "minecraft:copper_block"
     },
     "3": {
       "item": "minecraft:blaze_rod"
@@ -17,13 +17,13 @@
       "item": "minecraft:iron_bars"
     },
     "5": {
-      "item": "minecraft:iron_block"
+      "item": "minecraft:copper_block"
     },
     "6": {
-      "item": "minecraft:iron_block"
+      "item": "minecraft:copper_block"
     },
     "8": {
-      "item": "minecraft:iron_block"
+      "item": "minecraft:copper_block"
     }
   },
   "result": {

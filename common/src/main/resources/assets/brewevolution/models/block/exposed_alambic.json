@@ -1,0 +1,7 @@
+{
+  "parent": "brewevolution:block/alambic",
+  "textures": {
+    "4": "brewevolution:block/exposed_alambic",
+    "particle": "brewevolution:block/exposed_alambic"
+  }
+}

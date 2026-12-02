@@ -27,6 +27,19 @@ public interface Registration {
 	 */
 	void compostable(ItemLike item, float chance);
 
+	/**
+	 * Makes {@code block} oxidise into {@code next}, and an axe scrape {@code next} back, as vanilla's
+	 * copper does. Vanilla's table is closed; Fabric keeps a registry beside it, NeoForge reads a data
+	 * map, so its side records each call for its data run.
+	 */
+	void weathersInto(Block block, Block next);
+
+	/**
+	 * Makes honeycomb wax {@code block} into {@code waxed}, and an axe take the wax back off. Same
+	 * split between the loaders as {@link #weathersInto}.
+	 */
+	void waxesInto(Block block, Block waxed);
+
 	/** A block entity's constructor. Vanilla's own interface for it is not public. */
 	@FunctionalInterface
 	interface BlockEntityFactory<T extends BlockEntity> {

@@ -9,6 +9,13 @@ barrel, an alambic and two presses with `/data merge`, sprints 160,000 ticks, re
 and compares slot for slot; then it rolls the short-grass loot table a hundred times and counts the
 hops seeds (10% each, so a run with none is a broken loot hook, not bad luck: 0.9^100 < 1 in 37,000).
 
+The alambic is copper. Lightning striking an oxidized alambic must turn it back into the bright one
+with its contents still inside (a change of block the block entity has to survive), and a broken
+alambic must drop its own stage. Where the game random-ticks a chunk no player is near (1.21.11, not
+1.21.1), the sprint also runs with a hundred times vanilla's random ticks: the vodka alambic then
+oxidises through every stage while it distils, must end oxidized and still hand over its bottle, and
+a waxed alambic beside it must not age at all. Where it cannot, the summary says the check was skipped.
+
 The server's log is read too. Any WARN or ERROR nobody listed in EXPECTED_LOG fails the run, because a
 datapack file the game refuses, a tag that resolves to nothing and a recipe that does not parse say so
 only there, while everything else looks fine.
@@ -47,6 +54,23 @@ FLAT = ('{"layers"\\:[{"block"\\:"minecraft\\:bedrock","height"\\:1},'
         '{"block"\\:"minecraft\\:grass_block","height"\\:1}],"biome"\\:"minecraft\\:plains"}')
 Y = -60
 SPRINT = 160000
+# Vanilla's 3 random ticks per section per tick gives one block ~117 random ticks in the sprint, and a
+# copper stage passes with p ~0.05 per tick: too close to call three stages. A hundred times as many
+# makes "still not oxidized" a broken weathering hook, not bad luck.
+RANDOM_TICK_SPEED = 300
+MINECRAFT = tuple(map(int, layout.properties()["minecraft_version"].split(".")))
+# 1.21.11 renamed the game rules to snake case.
+RANDOM_TICK_RULE = "random_tick_speed" if MINECRAFT >= (1, 21, 11) else "randomTickSpeed"
+# 1.21.1 random-ticks only the chunks a player is close enough to spawn mobs in (ServerChunkCache.tickChunks,
+# anyPlayerCloseEnoughForSpawning), so a server with nobody on it never ages copper; 1.21.11 ticks every
+# block-ticking chunk, force-loaded ones included.
+AGES_WITHOUT_PLAYERS = MINECRAFT >= (1, 21, 11)
+# Copper slows down beside older copper and stops beside younger, within 4 blocks: these stand apart.
+WAXED_AT = (1, 12)
+LIGHTNING_AT = (7, 12)
+# What sits in the struck alambic, and must still be there afterwards.
+LIGHTNING_CONTENTS = {(0, "minecraft:baked_potato", 5), (5, "minecraft:blaze_powder", 2)}
+DROP_AT = (13, 12)
 GRASS_ROLLS = 100
 
 EXPECTED_LOG = [
@@ -155,6 +179,48 @@ def untranslated_tags(log):
     return tags
 
 
+def is_block(server, x, z, block):
+    return "passed" in server.run(f"execute if block {x} {Y} {z} {block}", r"Test (passed|failed)")
+
+
+def copper(server):
+    """The alambic's copper, after the sprint. Returns (checks run, problems)."""
+    problems, run = [], 0
+    if AGES_WITHOUT_PLAYERS:
+        run += 2
+        vodka_x = next(x for name, x, *_ in MACHINES if name.startswith("alambic"))
+        if not is_block(server, vodka_x, 1, "brewevolution:oxidized_alambic"):
+            problems.append("the vodka alambic did not oxidise during the sprint")
+        if not is_block(server, *WAXED_AT, "brewevolution:waxed_alambic"):
+            problems.append("the waxed alambic changed during the sprint")
+    # A bolt cleans the copper block it strikes back to its first stage (LightningBolt
+    # .clearCopperOnLightningStrike); copper round a struck rod only gets random single scrapes.
+    run += 1
+    x, z = LIGHTNING_AT
+    server.run(f"setblock {x} {Y} {z} brewevolution:oxidized_alambic", "Changed the block")
+    items = ",".join(f'{{Slot:{slot}b,id:"{item}",count:{count}}}' for slot, item, count in LIGHTNING_CONTENTS)
+    server.run(f"data merge block {x} {Y} {z} {{Items:[{items}]}}", "Modified block data")
+    server.run(f"summon minecraft:lightning_bolt {x + 0.5} {Y + 1} {z + 0.5}", "Summoned")
+    time.sleep(2)
+    if not is_block(server, x, z, "brewevolution:alambic"):
+        problems.append("lightning striking the oxidized alambic did not turn it bright")
+    else:
+        got = slots(server.run(f"data get block {x} {Y} {z} Items", "has the following block data"))
+        if got != LIGHTNING_CONTENTS:
+            problems.append(f"the struck alambic lost its contents: expected {sorted(LIGHTNING_CONTENTS)}, "
+                            f"found {sorted(got)}")
+    run += 1
+    x, z = DROP_AT
+    server.run(f"setblock {x} {Y} {z} brewevolution:waxed_weathered_alambic", "Changed the block")
+    server.run(f"setblock {x} {Y} {z} minecraft:air destroy", "Changed the block")
+    time.sleep(1)
+    dropped = server.run('execute if entity @e[type=item,nbt={Item:{id:"brewevolution:waxed_weathered_alambic"}}]',
+                         r"Test (passed|failed)")
+    if "passed" not in dropped:
+        problems.append("a broken waxed weathered alambic did not drop itself")
+    return run, problems
+
+
 def check(loader, port):
     problems = []
     server = Server(loader, port)
@@ -164,7 +230,12 @@ def check(loader, port):
         server.run(f"setblock {x} {Y} 1 brewevolution:{block}", "Changed the block")
         items = ",".join(f'{{Slot:{slot}b,id:"{item}",count:{count}}}' for slot, item, count in contents)
         server.run(f"data merge block {x} {Y} 1 {{Items:[{items}]}}", "Modified block data")
+    server.run(f"setblock {WAXED_AT[0]} {Y} {WAXED_AT[1]} brewevolution:waxed_alambic", "Changed the block")
+    server.run(f"gamerule {RANDOM_TICK_RULE} {RANDOM_TICK_SPEED}", "is now set to")
     server.run(f"tick sprint {SPRINT}", "Sprint completed")
+    server.run(f"gamerule {RANDOM_TICK_RULE} 3", "is now set to")
+    copper_run, copper_problems = copper(server)
+    problems += copper_problems
     for name, x, _, _, expected in MACHINES:
         got = slots(server.run(f"data get block {x} {Y} 1 Items", "has the following block data"))
         if got != expected:
@@ -185,7 +256,8 @@ def check(loader, port):
                   and not any(p.search(line) for p in EXPECTED_LOG + EXPECTED_LOG_BY_LOADER.get(loader, []))
                   and not (TAG_WARNING in line and unnamed <= KNOWN_UNTRANSLATED_TAGS)]
     problems += [f"log: {line}" for line in unexpected]
-    print(f"{loader}: {len(MACHINES)} machines run, {GRASS_ROLLS} grass rolls, "
+    skipped = "" if AGES_WITHOUT_PLAYERS else " (ageing skipped: this Minecraft random-ticks no chunk without a player)"
+    print(f"{loader}: {len(MACHINES)} machines run, {copper_run} copper checks{skipped}, {GRASS_ROLLS} grass rolls, "
           f"{sum(1 for l in server.log if re.search(r'/(WARN|ERROR)]', l))} WARN/ERROR line(s) read, "
           f"{len(problems)} problem(s)")
     for problem in problems:

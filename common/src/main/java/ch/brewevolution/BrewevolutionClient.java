@@ -24,10 +24,12 @@ public final class BrewevolutionClient {
 				ModBlocks.MEAD_HORN, ModBlocks.CIDER_GLASS, ModBlocks.CALVADOS_GLASS, ModBlocks.RUM_GLASS,
 				ModBlocks.VODKA_GLASS, ModBlocks.LIQUEUR_GLASS, ModBlocks.CIDER_BOTTLE,
 				ModBlocks.CALVADOS_BOTTLE, ModBlocks.RUM_BOTTLE, ModBlocks.VODKA_BOTTLE,
-				ModBlocks.LIQUEUR_BOTTLE, ModBlocks.ALAMBIC, ModBlocks.PRESS, ModBlocks.BEER_SIGN,
-				ModBlocks.APERO_BOARD};
+				ModBlocks.LIQUEUR_BOTTLE, ModBlocks.PRESS, ModBlocks.BEER_SIGN, ModBlocks.APERO_BOARD};
 		for (Block block : cutout) {
 			ClientServices.CLIENT.blockLayer(block, RenderType.cutout());
+		}
+		for (Block alambic : ModBlocks.ALAMBICS) {
+			ClientServices.CLIENT.blockLayer(alambic, RenderType.cutout());
 		}
 	}
 }

@@ -1,0 +1,16 @@
+{
+  "values": {
+    "brewevolution:alambic": {
+      "waxed": "brewevolution:waxed_alambic"
+    },
+    "brewevolution:exposed_alambic": {
+      "waxed": "brewevolution:waxed_exposed_alambic"
+    },
+    "brewevolution:oxidized_alambic": {
+      "waxed": "brewevolution:waxed_oxidized_alambic"
+    },
+    "brewevolution:weathered_alambic": {
+      "waxed": "brewevolution:waxed_weathered_alambic"
+    }
+  }
+}
