@@ -5,6 +5,17 @@ calvados in the alambic, and deal with the consequences.
 
 This is a rewrite of the original Brewevolution 0.2.1, an MCreator mod for Forge.
 
+## Learning by brewing
+
+Brewevolution is meant to be learned at the barrel, not from a wiki. You find out how a brew
+behaves by making it: a batch that goes wrong tells you something, and the next one comes out
+better for it. Trying, getting it wrong, changing one thing and trying again is the game, not an
+obstacle in front of it.
+
+JEI and REI are supported and list every recipe: what goes into a machine and what comes out.
+They are there for when you need to look something up. A recipe tells you what to load; how to
+brew it well is yours to work out.
+
 ## Branches
 
 One branch per Minecraft version, which is the strategy the Fabric docs recommend for a small
