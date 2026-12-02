@@ -16,7 +16,15 @@ public class ModItemGroups {
 					.title(Component.translatable("itemgroup.brewevolution"))
 					.displayItems((context, entries) -> {
 						entries.accept(ModBlocks.BEER_BARREL);
+						// As vanilla lists its copper chests: the four stages, then the four waxed.
 						entries.accept(ModBlocks.ALAMBIC);
+						entries.accept(ModBlocks.EXPOSED_ALAMBIC);
+						entries.accept(ModBlocks.WEATHERED_ALAMBIC);
+						entries.accept(ModBlocks.OXIDIZED_ALAMBIC);
+						entries.accept(ModBlocks.WAXED_ALAMBIC);
+						entries.accept(ModBlocks.WAXED_EXPOSED_ALAMBIC);
+						entries.accept(ModBlocks.WAXED_WEATHERED_ALAMBIC);
+						entries.accept(ModBlocks.WAXED_OXIDIZED_ALAMBIC);
 						entries.accept(ModBlocks.PRESS);
 
 						entries.accept(ModBlocks.HOPS_SEEDS);

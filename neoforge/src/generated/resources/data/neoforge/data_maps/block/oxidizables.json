@@ -1,0 +1,13 @@
+{
+  "values": {
+    "brewevolution:alambic": {
+      "next_oxidation_stage": "brewevolution:exposed_alambic"
+    },
+    "brewevolution:exposed_alambic": {
+      "next_oxidation_stage": "brewevolution:weathered_alambic"
+    },
+    "brewevolution:weathered_alambic": {
+      "next_oxidation_stage": "brewevolution:oxidized_alambic"
+    }
+  }
+}

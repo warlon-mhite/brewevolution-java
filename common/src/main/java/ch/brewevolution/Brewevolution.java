@@ -36,6 +36,20 @@ public final class Brewevolution {
 		Services.REGISTRATION.compostable(ModItems.DRIED_BREAD_SLICE, 0.3f);
 	}
 
+	/**
+	 * The alambic's copper ages, scrapes and waxes as vanilla's: each stage oxidises into the next,
+	 * and honeycomb fixes any stage in its waxed twin.
+	 */
+	private static void registerWeathering() {
+		Services.REGISTRATION.weathersInto(ModBlocks.ALAMBIC, ModBlocks.EXPOSED_ALAMBIC);
+		Services.REGISTRATION.weathersInto(ModBlocks.EXPOSED_ALAMBIC, ModBlocks.WEATHERED_ALAMBIC);
+		Services.REGISTRATION.weathersInto(ModBlocks.WEATHERED_ALAMBIC, ModBlocks.OXIDIZED_ALAMBIC);
+		Services.REGISTRATION.waxesInto(ModBlocks.ALAMBIC, ModBlocks.WAXED_ALAMBIC);
+		Services.REGISTRATION.waxesInto(ModBlocks.EXPOSED_ALAMBIC, ModBlocks.WAXED_EXPOSED_ALAMBIC);
+		Services.REGISTRATION.waxesInto(ModBlocks.WEATHERED_ALAMBIC, ModBlocks.WAXED_WEATHERED_ALAMBIC);
+		Services.REGISTRATION.waxesInto(ModBlocks.OXIDIZED_ALAMBIC, ModBlocks.WAXED_OXIDIZED_ALAMBIC);
+	}
+
 	private Brewevolution() {
 	}
 
@@ -53,5 +67,6 @@ public final class Brewevolution {
 		ModSounds.registerSounds();
 		ModLootTableModifiers.register();
 		registerCompostables();
+		registerWeathering();
 	}
 }

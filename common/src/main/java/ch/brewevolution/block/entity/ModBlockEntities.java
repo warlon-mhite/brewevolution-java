@@ -17,7 +17,8 @@ public class ModBlockEntities {
 
 	public static final BlockEntityType<MachineBlockEntity> ALAMBIC = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Brewevolution.id("alambic"),
-			Services.REGISTRATION.blockEntityType(ModBlockEntities::createAlambic, ModBlocks.ALAMBIC));
+			// Every stage and its waxed twin: the block entity outlives each change between them.
+			Services.REGISTRATION.blockEntityType(ModBlockEntities::createAlambic, ModBlocks.ALAMBICS));
 
 	public static final BlockEntityType<MachineBlockEntity> PRESS = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Brewevolution.id("press"),

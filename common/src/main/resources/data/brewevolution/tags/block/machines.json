@@ -2,6 +2,13 @@
   "values": [
     "brewevolution:beer_barrel",
     "brewevolution:alambic",
+    "brewevolution:exposed_alambic",
+    "brewevolution:weathered_alambic",
+    "brewevolution:oxidized_alambic",
+    "brewevolution:waxed_alambic",
+    "brewevolution:waxed_exposed_alambic",
+    "brewevolution:waxed_weathered_alambic",
+    "brewevolution:waxed_oxidized_alambic",
     "brewevolution:press"
   ]
 }

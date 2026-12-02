@@ -4,6 +4,7 @@ import ch.brewevolution.platform.Registration;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
+import net.fabricmc.fabric.api.registry.OxidizableBlocksRegistry;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -24,5 +25,15 @@ public final class FabricRegistration implements Registration {
 	@Override
 	public void compostable(ItemLike item, float chance) {
 		CompostingChanceRegistry.INSTANCE.add(item, chance);
+	}
+
+	@Override
+	public void weathersInto(Block block, Block next) {
+		OxidizableBlocksRegistry.registerOxidizableBlockPair(block, next);
+	}
+
+	@Override
+	public void waxesInto(Block block, Block waxed) {
+		OxidizableBlocksRegistry.registerWaxableBlockPair(block, waxed);
 	}
 }

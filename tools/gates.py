@@ -10,7 +10,7 @@ Cheapest first, so a failure shows early:
   - build: every project, and each loader's jar holding what a player's game loads first (the
     manifest, the entry point, the mixin config, the platform implementations);
   - data: NeoForge's data run, from cold, leaving its committed output unchanged (the compost data map
-    is written from the same calls Fabric's registry takes);
+    and the copper data maps are written from the same calls Fabric's registries take);
   - server: tools/server_check.py on each loader's dev server -- every machine run for real, the grass
     loot hook rolled, and any WARN or ERROR nobody expected in the log fails it.
 
@@ -45,6 +45,8 @@ JAR_ENTRIES = {
                  "META-INF/services/ch.brewevolution.platform.Menus",
                  "META-INF/services/ch.brewevolution.platform.client.ClientRegistration",
                  "data/neoforge/data_maps/item/compostables.json",
+                 "data/neoforge/data_maps/block/oxidizables.json",
+                 "data/neoforge/data_maps/block/waxables.json",
                  "ch/brewevolution/Brewevolution.class"],
 }
 # The files only NeoForge reads, written by its data run from the calls the mod makes at start: the run
