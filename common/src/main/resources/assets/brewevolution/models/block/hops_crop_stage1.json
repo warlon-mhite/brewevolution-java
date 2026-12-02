@@ -1,0 +1,42 @@
+{
+  "textures": {"particle": "brewevolution:block/hops_crop", "crop": "brewevolution:block/hops_crop"},
+  "elements": [
+    {"from": [7.5, 0, 7.5], "to": [8.5, 32, 8.5], "faces": {
+      "north": {"uv": [0, 0, 0.25, 8], "texture": "#crop"},
+      "east": {"uv": [0.25, 0.25, 0.5, 8.25], "texture": "#crop"},
+      "south": {"uv": [0.5, 0.5, 0.75, 8.5], "texture": "#crop"},
+      "west": {"uv": [0.75, 0.75, 1, 8.75], "texture": "#crop"},
+      "up": {"uv": [0.5, 0.25, 0.25, 0], "texture": "#crop"},
+      "down": {"uv": [1, 0.5, 0.75, 0.75], "texture": "#crop"}
+    }},
+    {"from": [7, 0, 9], "to": [8, 3, 10], "faces": {
+      "north": {"uv": [4.5, 8.5, 4.75, 9.25], "texture": "#crop"},
+      "east": {"uv": [4.75, 8.5, 5, 9.25], "texture": "#crop"},
+      "south": {"uv": [8, 8.5, 8.25, 9.25], "texture": "#crop"},
+      "west": {"uv": [8.25, 8.5, 8.5, 9.25], "texture": "#crop"},
+      "down": {"uv": [9.5, 8.5, 9.25, 8.75], "texture": "#crop"}
+    }},
+    {"from": [7, 3, 9], "to": [10, 4, 10], "faces": {
+      "north": {"uv": [8.5, 8.5, 9.25, 8.75], "texture": "#crop"},
+      "east": {"uv": [1, 9.5, 1.25, 9.75], "texture": "#crop"},
+      "south": {"uv": [8.5, 0, 9.25, 0.25], "texture": "#crop"},
+      "west": {"uv": [1.25, 9.5, 1.5, 9.75], "texture": "#crop"},
+      "up": {"uv": [9.25, 0.5, 8.5, 0.25], "texture": "#crop"},
+      "down": {"uv": [9.25, 0.5, 8.5, 0.75], "texture": "#crop"}
+    }},
+    {"from": [7.5, 3, 10], "to": [8.5, 3.5, 11], "faces": {
+      "east": {"uv": [1.25, 9.25, 1.5, 9.5], "texture": "#crop"},
+      "west": {"uv": [1.75, 9.25, 2, 9.5], "texture": "#crop"},
+      "up": {"uv": [3.75, 9.5, 3.5, 9.25], "texture": "#crop"},
+      "down": {"uv": [4, 9.25, 3.75, 9.5], "texture": "#crop"}
+    }},
+    {"from": [7, 2, 11], "to": [9, 4, 13], "faces": {
+      "north": {"uv": [3, 3, 4, 4.5], "texture": "#crop"},
+      "east": {"uv": [2, 6.5, 2.5, 8], "texture": "#crop"},
+      "south": {"uv": [3, 0, 4, 1.5], "texture": "#crop"},
+      "west": {"uv": [2.5, 6.5, 3, 8], "texture": "#crop"},
+      "up": {"uv": [3, 2, 2, 1.5], "texture": "#crop"},
+      "down": {"uv": [6, 4.5, 5, 5], "texture": "#crop"}
+    }}
+  ]
+}
