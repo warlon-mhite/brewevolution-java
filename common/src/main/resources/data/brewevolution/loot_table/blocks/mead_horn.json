@@ -12,7 +12,17 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "brewevolution:mead_horn"
+          "name": "brewevolution:mead_horn",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "brewevolution:vessel",
+                "brewevolution:servings"
+              ]
+            }
+          ]
         }
       ]
     }

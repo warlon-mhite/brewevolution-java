@@ -10,14 +10,15 @@
     },
     {
       "ingredient": {
-        "item": "brewevolution:horn"
+        "item": "minecraft:goat_horn"
       },
-      "count": 2
+      "count": 1,
+      "vessel": true
     }
   ],
   "result": {
     "id": "brewevolution:mead_horn",
-    "count": 2
+    "count": 1
   },
   "time": 18000,
   "liquid": {

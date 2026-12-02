@@ -24,6 +24,11 @@ public class ModBlockEntities {
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Brewevolution.id("press"),
 			Services.REGISTRATION.blockEntityType(ModBlockEntities::createPress, ModBlocks.PRESS));
 
+	/** A placed mead horn, holding the goat horn it was brewed in and the servings left. */
+	public static final BlockEntityType<MeadHornBlockEntity> MEAD_HORN = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Brewevolution.id("mead_horn"),
+			Services.REGISTRATION.blockEntityType(MeadHornBlockEntity::new, ModBlocks.MEAD_HORN));
+
 	public static MachineBlockEntity createBeerBarrel(BlockPos pos, BlockState state) {
 		return new MachineBlockEntity(ModBlockEntities.BEER_BARREL, MachineType.BEER_BARREL, pos, state);
 	}

@@ -7,12 +7,14 @@ import ch.brewevolution.block.custom.BeerBarrelBlock;
 import ch.brewevolution.block.custom.BeerSignBlock;
 import ch.brewevolution.block.custom.BottleBlock;
 import ch.brewevolution.block.custom.HopsCropBlock;
+import ch.brewevolution.block.custom.MeadHornBlock;
 import ch.brewevolution.block.custom.PressBlock;
 import ch.brewevolution.block.custom.VesselBlock;
 import ch.brewevolution.block.custom.WeatheringAlambicBlock;
 import ch.brewevolution.component.ModComponents;
 import ch.brewevolution.item.BottleItem;
 import ch.brewevolution.item.DrinkableBlockItem;
+import ch.brewevolution.item.MeadHornItem;
 import ch.brewevolution.item.ModFoodComponents;
 import ch.brewevolution.item.ModItems;
 import java.util.function.Supplier;
@@ -62,8 +64,11 @@ public class ModBlocks {
 	public static final Block VODKA_BOTTLE = registerBottle("vodka_bottle", () -> VODKA_GLASS);
 	public static final Block LIQUEUR_BOTTLE = registerBottle("liqueur_bottle", () -> LIQUEUR_GLASS);
 
-	public static final Block MEAD_HORN = registerDrink("mead_horn", ModFoodComponents.mead(ModItems.HORN), 18,
-			NO_BURP);
+	/**
+	 * Served in a vanilla goat horn: the barrel keeps the horn it was given on the drink, and the
+	 * last of its two servings hands that horn back ({@link MeadHornItem}). Placed, it keeps both.
+	 */
+	public static final Block MEAD_HORN = registerMeadHorn("mead_horn");
 
 	// --- crop: eight states of one block, not eight blocks ---
 	public static final Block HOPS_CROP = registerWithoutItem("hops_crop",
@@ -71,9 +76,10 @@ public class ModBlocks {
 					.sound(SoundType.CROP).pushReaction(PushReaction.DESTROY)));
 
 	/**
-	 * The seed item lives here rather than in {@link ModItems} on purpose: the filled vessels need
-	 * {@code ModItems.HORN} while they are being registered, so the dependency between the two
-	 * classes has to point one way only or static initialisation deadlocks on a half-built class.
+	 * The seed item lives here, beside its crop, rather than in {@link ModItems}. Nothing here reads
+	 * {@code ModItems} while this class loads; keep it that way. If each holder needed the other
+	 * during static initialisation, whichever loaded second would see a half-built class, and two
+	 * threads loading them at once would deadlock.
 	 */
 	public static final Item HOPS_SEEDS = Registry.register(BuiltInRegistries.ITEM, Brewevolution.id("hops_seeds"),
 			new BlockItem(HOPS_CROP, new Item.Properties()));
@@ -161,6 +167,21 @@ public class ModBlocks {
 				// worth the divergence, and the cost per drink is unchanged.
 				.stacksTo(16);
 		Registry.register(BuiltInRegistries.ITEM, Brewevolution.id(name), new DrinkableBlockItem(block, itemSettings));
+		return Registry.register(BuiltInRegistries.BLOCK, Brewevolution.id(name), block);
+	}
+
+	/**
+	 * A drink served in a goat horn: one horn, two servings, the horn back after the last. It does
+	 * not stack, as the goat horn does not, and its food names no empty, since the horn it returns
+	 * is the one stored on it.
+	 */
+	private static Block registerMeadHorn(String name) {
+		Block block = new MeadHornBlock(vesselSettings());
+		Item.Properties itemSettings = new Item.Properties()
+				.food(ModFoodComponents.MEAD)
+				.component(ModComponents.BURP_CHANCE, NO_BURP)
+				.component(ModComponents.ALCOHOL_STRENGTH, 18);
+		Registry.register(BuiltInRegistries.ITEM, Brewevolution.id(name), new MeadHornItem(block, itemSettings));
 		return Registry.register(BuiltInRegistries.BLOCK, Brewevolution.id(name), block);
 	}
 

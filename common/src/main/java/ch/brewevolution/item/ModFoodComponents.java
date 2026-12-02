@@ -31,9 +31,11 @@ public class ModFoodComponents {
 		return drink(1, 0.2f, empty);
 	}
 
-	public static FoodProperties mead(ItemLike empty) {
-		return drink(1, 0.1f, empty);
-	}
+	/**
+	 * Mead hands back no fixed empty: the goat horn it returns is the one stored on the drink, given
+	 * back by {@link MeadHornItem} after the last serving.
+	 */
+	public static final FoodProperties MEAD = drinkFood(1, 0.1f).build();
 
 	public static FoodProperties cider(ItemLike empty) {
 		return drink(4, 0.3f, empty);
@@ -54,8 +56,10 @@ public class ModFoodComponents {
 
 	/** Drinks are always drinkable — you do not need to be hungry to have one. */
 	private static FoodProperties drink(int nutrition, float saturation, ItemLike empty) {
-		return new FoodProperties.Builder()
-				.nutrition(nutrition).saturationModifier(saturation)
-				.alwaysEdible().usingConvertsTo(empty).build();
+		return drinkFood(nutrition, saturation).usingConvertsTo(empty).build();
+	}
+
+	private static FoodProperties.Builder drinkFood(int nutrition, float saturation) {
+		return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).alwaysEdible();
 	}
 }

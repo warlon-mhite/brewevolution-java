@@ -7,6 +7,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.ExtraCodecs;
 
 public class ModComponents {
 	/**
@@ -24,6 +25,22 @@ public class ModComponents {
 	 */
 	public static final DataComponentType<Float> BURP_CHANCE =
 			register("burp_chance", builder -> builder.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
+
+	/**
+	 * The item this drink is served in, handed back when the last serving is drunk. A machine stores
+	 * it when a recipe marks one of its inputs {@code "vessel": true}: the goat horn mead is brewed
+	 * in comes back as the same horn.
+	 */
+	public static final DataComponentType<Vessel> VESSEL =
+			register("vessel", builder -> builder.persistent(Vessel.CODEC).networkSynchronized(Vessel.STREAM_CODEC));
+
+	/**
+	 * Servings left in a drink that holds more than one. Not durability: two damaged items of one
+	 * kind can be merged at a crafting table or a grindstone into a fresh one, which would throw
+	 * away the vessel each of them was keeping.
+	 */
+	public static final DataComponentType<Integer> SERVINGS =
+			register("servings", builder -> builder.persistent(ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
 	private static <T> DataComponentType<T> register(String name, UnaryOperator<DataComponentType.Builder<T>> op) {
 		return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Brewevolution.id(name),

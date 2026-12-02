@@ -14,7 +14,6 @@ public class ModItems {
 			new Item(new Item.Properties().stacksTo(1)));
 	public static final Item MOLASSES = register("molasses", new Item(new Item.Properties()));
 	public static final Item EMPTY_BOTTLE = register("empty_bottle", new Item(new Item.Properties()));
-	public static final Item HORN = register("horn", new Item(new Item.Properties()));
 
 	public static final Item CHEESE = register("cheese",
 			new Item(new Item.Properties().food(ModFoodComponents.CHEESE)));

@@ -21,6 +21,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
@@ -145,6 +146,11 @@ public class VesselBlock extends HorizontalDirectionalBlock {
 			return InteractionResult.SUCCESS;
 		}
 		ItemStack drink = new ItemStack(this);
+		// A placed mead horn hands back its own goat horn and what is left in it.
+		BlockEntity held = world.getBlockEntity(pos);
+		if (held != null) {
+			drink.applyComponents(held.collectComponents());
+		}
 		if (!player.addItem(drink)) {
 			player.drop(drink, false);
 		}
