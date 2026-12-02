@@ -149,8 +149,10 @@ the same rate.
 Hops seeds drop from grass and tall grass at 10%, minus shearing and minus explosions, the way wheat
 seeds do. Ferns give nothing. Bone meal does not work on hops.
 
-The tavern sign comes two ways, as it always has: put something above it and it hangs centred in the
-block; leave the space above it clear and it mounts flat against the wall behind.
+The tavern sign comes two ways, as it always has, and goes up the way vanilla's hanging signs do:
+click the underside of a block and it hangs centred on two iron chains; click the side of a block and
+it mounts flat against it. Take away what holds it and it drops. Two chains over planks, a mug and
+planks make one.
 
 **Drinking.** Right-click drinks; **sneak**-right-click sets the vessel down on a table (and sneak
 also lets you place a bottle beside a glass instead of pouring into it). That is
