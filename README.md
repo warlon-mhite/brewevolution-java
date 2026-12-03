@@ -161,7 +161,14 @@ was refused, so aiming anywhere placeable — the floor, a table, a wall — wou
 instead of drinking it. Right-clicking a vessel that is already on a table picks it back up.
 
 **Cheers.** Press **K** with a drink in hand to raise it; everyone around sees you do it. The key is
-under Controls → Brewevolution.
+under Controls → Brewevolution. None of the following mods is needed, but with them:
+
+- **Player Emotes**: a *Cheers* emote in a Brewevolution section of its emote list, raising whatever
+  you hold in your right hand (an empty hand raises an empty fist).
+- **Emotecraft**: the first time the game starts with it, a *Cheers* emote and its picture are copied
+  into its `emotes` folder. It is yours from then on: delete or change it and it is never copied again
+  (delete `config/brewevolution/emotecraft-cheers-added.txt` to have it back).
+- **Controlify**: a *Cheers* binding with no default button, and the beer mug in its radial menu.
 
 ## Notes
 

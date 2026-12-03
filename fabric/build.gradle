@@ -5,6 +5,13 @@ plugins {
 	id 'fabric-loom'
 }
 
+configurations {
+	// Other mods for a dev run, put in its mods folder (below); never in the jar or the manifest.
+	devRunMods {
+		transitive = false
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${minecraft_version}"
 	// Mojang's names, the same on Fabric and NeoForge, so one common module can serve both loaders.
@@ -14,6 +21,44 @@ dependencies {
 	}
 	modImplementation "net.fabricmc:fabric-loader:${loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+
+	// Controlify's API for the cheers binding: compiled against, never shipped or required.
+	modCompileOnly("dev.isxander:controlify:${controlify_version}-fabric") { transitive = false }
+
+	// A dev run beside other mods, only when asked: -Pdev_extras=controlify,emotecraft,playeremotes
+	def extras = (findProperty('dev_extras') ?: '').toString().tokenize(',')*.trim()
+	if ('controlify' in extras) {
+		// YACL, which it needs, comes nested in its jar.
+		devRunMods "dev.isxander:controlify:${controlify_version}-fabric"
+	}
+	if ('emotecraft' in extras) {
+		devRunMods "maven.modrinth:emotecraft:${emotecraft_version}-fabric"
+		devRunMods "maven.modrinth:player-animation-library:${player_animation_library_fabric}"
+	}
+	if ('playeremotes' in extras) {
+		devRunMods "maven.modrinth:player-emotes:${player_emotes_version}-fabric"
+	}
+}
+
+// Those mods go into the run's mods folder, not onto its classpath: Fabric Loader remaps a jar there and
+// opens the jars nested in it, which Loom does neither of for these (Player Emotes is built with a newer
+// Loom than this build's, which refuses it; Player Animation Library nests the libraries it runs on). A
+// list beside them takes them out again at the next run that does not ask for them.
+// The run's folder comes from its settings: the task sets its working directory only once it starts.
+loom.runs.configureEach { settings ->
+	tasks.matching { it.name == "run${settings.name.capitalize()}" }.configureEach { run ->
+		run.doFirst {
+			def mods = file("${settings.runDir}/mods")
+			mods.mkdirs()
+			def record = new File(mods, 'dev-extras.txt')
+			if (record.isFile()) {
+				record.readLines().findAll { it }.each { new File(mods, it).delete() }
+			}
+			def jars = configurations.devRunMods.files
+			jars.each { jar -> java.nio.file.Files.copy(jar.toPath(), new File(mods, jar.name).toPath()) }
+			record.text = jars*.name.join('\n')
+		}
+	}
 }
 
 def manifest = [version: version, name: mod_name, description: mod_description,

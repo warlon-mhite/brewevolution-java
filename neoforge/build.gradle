@@ -43,6 +43,32 @@ neoForge {
 
 sourceSets.main.resources.srcDir generated
 
+// On the dev runs' classpath only, never in what this project publishes: other mods to run beside.
+configurations {
+	localRuntime
+	runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+	// Controlify's API for the cheers binding: compiled against, never shipped or required.
+	compileOnly("dev.isxander:controlify:${controlify_version}-neoforge") { transitive = false }
+
+	// A dev run beside other mods, only when asked: -Pdev_extras=controlify,emotecraft,playeremotes
+	def extras = (findProperty('dev_extras') ?: '').toString().tokenize(',')*.trim()
+	if ('controlify' in extras) {
+		// YACL, which it needs, comes nested in its jar.
+		localRuntime("dev.isxander:controlify:${controlify_version}-neoforge") { transitive = false }
+	}
+	if ('emotecraft' in extras) {
+		// Emotecraft names its NeoForge files "-forge".
+		localRuntime "maven.modrinth:emotecraft:${emotecraft_version}-forge"
+		localRuntime "maven.modrinth:player-animation-library:${player_animation_library_neoforge}"
+	}
+	if ('playeremotes' in extras) {
+		localRuntime "maven.modrinth:player-emotes:${player_emotes_version}-neoforge"
+	}
+}
+
 // The server's console, as on Fabric: what is typed (or piped, by tools/server_check.py) reaches it.
 // ModDevGradle's run task leaves the game's stdin unconnected otherwise.
 tasks.matching { it.name == 'runServer' }.configureEach {

@@ -12,8 +12,10 @@
 	"icon": "assets/brewevolution/icon.png",
 	"environment": "*",
 	"entrypoints": {
+		"preLaunch": [ "ch.brewevolution.fabric.BrewevolutionFabricPreLaunch" ],
 		"main": [ "ch.brewevolution.fabric.BrewevolutionFabric" ],
-		"client": [ "ch.brewevolution.fabric.client.BrewevolutionFabricClient" ]
+		"client": [ "ch.brewevolution.fabric.client.BrewevolutionFabricClient" ],
+		"controlify": [ "ch.brewevolution.cheers.client.ControlifyCheers" ]
 	},
 	"mixins": [ "brewevolution.mixins.json" ],
 	"depends": {

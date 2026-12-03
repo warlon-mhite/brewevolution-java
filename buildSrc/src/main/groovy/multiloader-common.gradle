@@ -35,6 +35,16 @@ repositories {
 		url = 'https://repo.spongepowered.org/repository/maven-public/'
 		content { includeGroupAndSubgroups('org.spongepowered') }
 	}
+	maven {
+		name = 'isXander'               // Controlify, which the cheers binding compiles against
+		url = 'https://maven.isxander.dev/releases'
+		content { includeGroup('dev.isxander') }
+	}
+	maven {
+		name = 'Modrinth'               // other mods for a dev run beside them only (-Pdev_extras)
+		url = 'https://api.modrinth.com/maven'
+		content { includeGroup('maven.modrinth') }
+	}
 	mavenCentral()
 }
 

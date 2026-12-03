@@ -28,3 +28,11 @@ type="required"
 versionRange="${minecraft_range}"
 ordering="NONE"
 side="BOTH"
+
+# Not needed, only ordered: when Emotecraft is there, it is built after this mod, so the cheers emote
+# this mod puts in its emotes folder is in place when Emotecraft reads the folder.
+[[dependencies.brewevolution]]
+modId="emotecraft"
+type="optional"
+ordering="BEFORE"
+side="CLIENT"
