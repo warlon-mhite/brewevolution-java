@@ -2,6 +2,7 @@ package ch.brewevolution.neoforge;
 
 import ch.brewevolution.Brewevolution;
 import ch.brewevolution.neoforge.data.NeoForgeData;
+import ch.brewevolution.platform.Services;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Container;
@@ -32,6 +33,7 @@ public final class BrewevolutionNeoForge {
 		});
 		modBus.addListener(RegisterCapabilitiesEvent.class, BrewevolutionNeoForge::exposeContainers);
 		modBus.addListener(GatherDataEvent.class, NeoForgeData::gather);
+		((NeoForgeNetwork) Services.NETWORK).listen(modBus);
 	}
 
 	/**

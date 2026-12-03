@@ -200,7 +200,8 @@ def check_mod_metadata(errors):
         mixins = json.loads((ROOT / config).read_text())
         package = mixins["package"].replace(".", "/")
         for name in mixins.get("mixins", []) + mixins.get("client", []):
-            if layout.java_file(package, name) is None:
+            # A name is relative to the package and may sit in a sub-package of it (client.X).
+            if layout.java_file(package, name.replace(".", "/")) is None:
                 errors.append(f"{config}: mixin {name} has no source file")
 
     # NeoForge's manifest: the same Minecraft, and the same mixin configs as Fabric's -- a config one

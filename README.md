@@ -160,6 +160,9 @@ the opposite of vanilla cake, on purpose: a `BlockItem` places first and drinks 
 was refused, so aiming anywhere placeable — the floor, a table, a wall — would put the mug down
 instead of drinking it. Right-clicking a vessel that is already on a table picks it back up.
 
+**Cheers.** Press **K** with a drink in hand to raise it; everyone around sees you do it. The key is
+under Controls → Brewevolution.
+
 ## Notes
 
 Machines run like a furnace: no start button, so there is no packet to forge. They tick server-side

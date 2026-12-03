@@ -8,6 +8,7 @@ import ch.brewevolution.platform.Services;
  */
 public final class ClientServices {
 	public static final ClientRegistration CLIENT = Services.load(ClientRegistration.class);
+	public static final ClientNetwork NETWORK = Services.load(ClientNetwork.class);
 
 	private ClientServices() {
 	}
