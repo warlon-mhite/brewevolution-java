@@ -1,0 +1,17 @@
+{
+  "name": "Brewevolution",
+  "description": "Toasts from the Brewevolution mod",
+  "author": "Brewevolution",
+  "emotes": {
+    "cheers": {
+      "name": "Cheers",
+      "description": "Raise the drink in your hand",
+      "props": {
+        "item_right": "held"
+      },
+      "blend_in": 0,
+      "blend_out": 0,
+      "preview": 1.0
+    }
+  }
+}

@@ -28,6 +28,9 @@ dependencies {
 	compileOnly "org.spongepowered:mixin:${mixin_version}"
 	// @Nullable and friends; each loader's Minecraft brings them at run time.
 	compileOnly "org.jetbrains:annotations:${jetbrains_annotations_version}"
+	// The cheers binding for controllers (cheers/client/ControlifyCheers). NeoForge's jar, which
+	// carries Mojang's names as this project does; only its API is used, so nothing it needs comes along.
+	compileOnly("dev.isxander:controlify:${controlify_version}-neoforge") { transitive = false }
 }
 
 // What the loaders' projects take from here: the sources, and the resources that ship inside their
