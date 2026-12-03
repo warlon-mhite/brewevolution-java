@@ -7,6 +7,11 @@
 		"ReloadableServerRegistriesMixin"
 	],
 	"client": [
+		"client.AvatarRendererMixin",
+		"client.AvatarRenderStateMixin",
+		"client.HumanoidModelMixin",
+		"client.ItemInHandLayerMixin",
+		"client.ItemInHandRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

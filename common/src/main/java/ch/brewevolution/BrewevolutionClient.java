@@ -1,6 +1,7 @@
 package ch.brewevolution;
 
 import ch.brewevolution.block.ModBlocks;
+import ch.brewevolution.cheers.client.CheersKey;
 import ch.brewevolution.screen.MachineScreen;
 import ch.brewevolution.screen.ModScreenHandlers;
 import ch.brewevolution.platform.client.ClientServices;
@@ -17,6 +18,7 @@ public final class BrewevolutionClient {
 
 	public static void init() {
 		ClientServices.CLIENT.menuScreen(ModScreenHandlers.MACHINE, MachineScreen::new);
+		CheersKey.register();
 
 		// Glassware and the crop are see-through; without a cutout layer they render opaque.
 		ClientServices.CLIENT.blockLayer(ModBlocks.HOPS_CROP, ChunkSectionLayer.CUTOUT);

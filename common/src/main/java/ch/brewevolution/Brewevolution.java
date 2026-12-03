@@ -1,6 +1,7 @@
 package ch.brewevolution;
 
 import ch.brewevolution.block.ModBlocks;
+import ch.brewevolution.cheers.Cheers;
 import ch.brewevolution.block.entity.ModBlockEntities;
 import ch.brewevolution.component.ModComponents;
 import ch.brewevolution.effect.ModEffects;
@@ -68,5 +69,6 @@ public final class Brewevolution {
 		ModLootTableModifiers.register();
 		registerCompostables();
 		registerWeathering();
+		Cheers.registerPayloads();
 	}
 }

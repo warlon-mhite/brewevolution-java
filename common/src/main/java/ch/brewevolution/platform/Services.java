@@ -15,6 +15,7 @@ public final class Services {
 	public static final Registration REGISTRATION = load(Registration.class);
 	public static final Events EVENTS = load(Events.class);
 	public static final Menus MENUS = load(Menus.class);
+	public static final Network NETWORK = load(Network.class);
 
 	private Services() {
 	}

@@ -3,16 +3,23 @@ package ch.brewevolution.neoforge.client;
 import ch.brewevolution.BrewevolutionClient;
 import ch.brewevolution.neoforge.Pending;
 import ch.brewevolution.platform.client.ClientRegistration;
+import ch.brewevolution.platform.client.ClientServices;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Each of these has an event of its own on NeoForge, fired once while the client starts; the mod's
@@ -23,6 +30,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 public final class NeoForgeClientRegistration implements ClientRegistration {
 	private final Pending<FMLClientSetupEvent> blockLayers = new Pending<>("block render layers");
 	private final Pending<RegisterMenuScreensEvent> screens = new Pending<>("menu screens");
+	private final Pending<RegisterKeyMappingsEvent> keys = new Pending<>("key mappings");
 	private boolean registered;
 
 	/** Listens for every event the client's registrations go to; called by the client's entry point. */
@@ -33,6 +41,12 @@ public final class NeoForgeClientRegistration implements ClientRegistration {
 			event.enqueueWork(() -> blockLayers.handOver(event));
 		});
 		modBus.addListener(RegisterMenuScreensEvent.class, event -> init().screens.handOver(event));
+		// Fired while the game reads its options, in its constructor: the first of these events.
+		modBus.addListener(RegisterKeyMappingsEvent.class, event -> init().keys.handOver(event));
+		modBus.addListener(RegisterClientPayloadHandlersEvent.class, event -> {
+			init();
+			((NeoForgeClientNetwork) ClientServices.NETWORK).handOver(event);
+		});
 	}
 
 	private synchronized NeoForgeClientRegistration init() {
@@ -46,6 +60,27 @@ public final class NeoForgeClientRegistration implements ClientRegistration {
 	@Override
 	public void blockLayer(Block block, ChunkSectionLayer layer) {
 		blockLayers.add(event -> ItemBlockRenderTypes.setRenderLayer(block, layer));
+	}
+
+	/**
+	 * Made here and handed to NeoForge's key event, which files it among the modded categories;
+	 * vanilla's {@code Category.register} is NeoForge's to call.
+	 */
+	@Override
+	public KeyMapping.Category keyCategory(Identifier id) {
+		KeyMapping.Category category = new KeyMapping.Category(id);
+		keys.add(event -> event.registerCategory(category));
+		return category;
+	}
+
+	@Override
+	public void keyMapping(KeyMapping key) {
+		keys.add(event -> event.register(key));
+	}
+
+	@Override
+	public void clientTick(Runnable work) {
+		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> work.run());
 	}
 
 	@Override
