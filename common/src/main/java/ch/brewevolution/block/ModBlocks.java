@@ -6,6 +6,7 @@ import ch.brewevolution.block.custom.AperoBoardBlock;
 import ch.brewevolution.block.custom.BeerBarrelBlock;
 import ch.brewevolution.block.custom.BeerSignBlock;
 import ch.brewevolution.block.custom.BottleBlock;
+import ch.brewevolution.block.custom.FilledMugBlock;
 import ch.brewevolution.block.custom.HopsCropBlock;
 import ch.brewevolution.block.custom.MeadHornBlock;
 import ch.brewevolution.block.custom.PressBlock;
@@ -17,6 +18,7 @@ import ch.brewevolution.item.DrinkableBlockItem;
 import ch.brewevolution.item.MeadHornItem;
 import ch.brewevolution.item.ModFoodComponents;
 import ch.brewevolution.item.ModItems;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.Registry;
@@ -47,8 +49,9 @@ public class ModBlocks {
 	public static final Block GLASS = registerVessel("glass");
 
 	// --- filled vessels: drinking one returns the empty and applies intoxication ---
-	public static final Block BEER_MUG = registerDrink("beer_mug", ModFoodComponents.beer(MUG), 15, 0.35f);
-	public static final Block KVASS_MUG = registerDrink("kvass_mug", ModFoodComponents.kvass(MUG), 5, NO_BURP);
+	// Set down, a full mug keeps moving: its surface and foam are drawn by the client (FilledMugBlock).
+	public static final Block BEER_MUG = registerDrink("beer_mug", FilledMugBlock::new, ModFoodComponents.beer(MUG), 15, 0.35f);
+	public static final Block KVASS_MUG = registerDrink("kvass_mug", FilledMugBlock::new, ModFoodComponents.kvass(MUG), 5, NO_BURP);
 	public static final Block CIDER_GLASS = registerDrink("cider_glass", ModFoodComponents.cider(GLASS), 15, 0.10f);
 	public static final Block CALVADOS_GLASS = registerDrink("calvados_glass", ModFoodComponents.calvados(GLASS), 20,
 			NO_BURP);
@@ -157,7 +160,12 @@ public class ModBlocks {
 	 * into the empty when finished, which on 1.21.1 is carried by the food component itself.
 	 */
 	private static Block registerDrink(String name, FoodProperties food, int alcoholStrength, float burpChance) {
-		Block block = new VesselBlock(vesselSettings());
+		return registerDrink(name, VesselBlock::new, food, alcoholStrength, burpChance);
+	}
+
+	private static Block registerDrink(String name, Function<BlockBehaviour.Properties, Block> factory,
+			FoodProperties food, int alcoholStrength, float burpChance) {
+		Block block = factory.apply(vesselSettings());
 		Item.Properties itemSettings = new Item.Properties()
 				.food(food)
 				.component(ModComponents.BURP_CHANCE, burpChance)

@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=north": {
-      "model": "brewevolution:block/beer_mug"
+      "model": "brewevolution:block/beer_mug_body"
     },
     "facing=east": {
-      "model": "brewevolution:block/beer_mug",
+      "model": "brewevolution:block/beer_mug_body",
       "y": 90
     },
     "facing=south": {
-      "model": "brewevolution:block/beer_mug",
+      "model": "brewevolution:block/beer_mug_body",
       "y": 180
     },
     "facing=west": {
-      "model": "brewevolution:block/beer_mug",
+      "model": "brewevolution:block/beer_mug_body",
       "y": 270
     }
   }

@@ -8,12 +8,16 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -28,6 +32,7 @@ public final class NeoForgeClientRegistration implements ClientRegistration {
 	private final Pending<FMLClientSetupEvent> blockLayers = new Pending<>("block render layers");
 	private final Pending<RegisterMenuScreensEvent> screens = new Pending<>("menu screens");
 	private final Pending<RegisterKeyMappingsEvent> keys = new Pending<>("key mappings");
+	private final Pending<EntityRenderersEvent.RegisterRenderers> renderers = new Pending<>("block entity renderers");
 	private boolean registered;
 
 	/** Listens for every event the client's registrations go to; called by the client's entry point. */
@@ -38,6 +43,7 @@ public final class NeoForgeClientRegistration implements ClientRegistration {
 			event.enqueueWork(() -> blockLayers.handOver(event));
 		});
 		modBus.addListener(RegisterMenuScreensEvent.class, event -> init().screens.handOver(event));
+		modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> init().renderers.handOver(event));
 		// On 21.1 fired with the client hooks, after the menu screens' event.
 		modBus.addListener(RegisterKeyMappingsEvent.class, event -> init().keys.handOver(event));
 	}
@@ -63,6 +69,12 @@ public final class NeoForgeClientRegistration implements ClientRegistration {
 	@Override
 	public void clientTick(Runnable work) {
 		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> work.run());
+	}
+
+	@Override
+	public <T extends BlockEntity> void blockEntityRenderer(BlockEntityType<? extends T> type,
+			BlockEntityRendererProvider<T> renderer) {
+		renderers.add(event -> event.registerBlockEntityRenderer(type, renderer));
 	}
 
 	@Override

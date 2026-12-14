@@ -9,14 +9,25 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public final class FabricClientRegistration implements ClientRegistration {
 	@Override
 	public void blockLayer(Block block, RenderType layer) {
 		BlockRenderLayerMap.INSTANCE.putBlock(block, layer);
+	}
+
+	/** Vanilla's own table, which Fabric API opens to mods. */
+	@Override
+	public <T extends BlockEntity> void blockEntityRenderer(BlockEntityType<? extends T> type,
+			BlockEntityRendererProvider<T> renderer) {
+		BlockEntityRenderers.register(type, renderer);
 	}
 
 	@Override

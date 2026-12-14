@@ -29,6 +29,11 @@ public class ModBlockEntities {
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Brewevolution.id("mead_horn"),
 			Services.REGISTRATION.blockEntityType(MeadHornBlockEntity::new, ModBlocks.MEAD_HORN));
 
+	/** A full beer or kvass mug set down: no data, only something for the client to draw the drink from. */
+	public static final BlockEntityType<FilledMugBlockEntity> FILLED_MUG = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Brewevolution.id("filled_mug"),
+			Services.REGISTRATION.blockEntityType(FilledMugBlockEntity::new, ModBlocks.BEER_MUG, ModBlocks.KVASS_MUG));
+
 	public static MachineBlockEntity createBeerBarrel(BlockPos pos, BlockState state) {
 		return new MachineBlockEntity(ModBlockEntities.BEER_BARREL, MachineType.BEER_BARREL, pos, state);
 	}
