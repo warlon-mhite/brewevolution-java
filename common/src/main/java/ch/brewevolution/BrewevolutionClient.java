@@ -29,15 +29,21 @@ public final class BrewevolutionClient {
 		ClientServices.CLIENT.blockEntityRenderer(ModBlockEntities.MEAD_HORN,
 				context -> new DrinkSurfaceRenderer<>(DrinkSurfaceModel.horn()));
 
-		// Glassware and the crop are see-through; without a cutout layer they render opaque.
+		// Models with holes in them are cut out; without a layer they would render their holes opaque.
 		ClientServices.CLIENT.blockLayer(ModBlocks.HOPS_CROP, ChunkSectionLayer.CUTOUT);
 		for (Block block : new Block[]{
-				ModBlocks.MUG, ModBlocks.GLASS, ModBlocks.BEER_MUG, ModBlocks.KVASS_MUG, ModBlocks.MEAD_HORN,
-				ModBlocks.CIDER_GLASS, ModBlocks.CALVADOS_GLASS, ModBlocks.RUM_GLASS, ModBlocks.VODKA_GLASS,
-				ModBlocks.LIQUEUR_GLASS, ModBlocks.CIDER_BOTTLE, ModBlocks.CALVADOS_BOTTLE, ModBlocks.RUM_BOTTLE,
-				ModBlocks.VODKA_BOTTLE, ModBlocks.LIQUEUR_BOTTLE, ModBlocks.PRESS,
+				ModBlocks.MUG, ModBlocks.BEER_MUG, ModBlocks.KVASS_MUG, ModBlocks.MEAD_HORN, ModBlocks.PRESS,
 				ModBlocks.BEER_SIGN, ModBlocks.APERO_BOARD}) {
 			ClientServices.CLIENT.blockLayer(block, ChunkSectionLayer.CUTOUT);
+		}
+		// Glasses and clear bottles are drawn in half-transparent glass (alpha 0.1-0.5), which the cutout layer
+		// throws away whole: only the rims and the drink would be left floating. The translucent layer blends it,
+		// as vanilla's stained glass, and the item follows its block's layer, so held and inventory glasses too.
+		for (Block block : new Block[]{
+				ModBlocks.GLASS, ModBlocks.CIDER_GLASS, ModBlocks.CALVADOS_GLASS, ModBlocks.RUM_GLASS,
+				ModBlocks.VODKA_GLASS, ModBlocks.LIQUEUR_GLASS, ModBlocks.CIDER_BOTTLE, ModBlocks.CALVADOS_BOTTLE,
+				ModBlocks.RUM_BOTTLE, ModBlocks.VODKA_BOTTLE, ModBlocks.LIQUEUR_BOTTLE}) {
+			ClientServices.CLIENT.blockLayer(block, ChunkSectionLayer.TRANSLUCENT);
 		}
 		for (Block alambic : ModBlocks.ALAMBICS) {
 			ClientServices.CLIENT.blockLayer(alambic, ChunkSectionLayer.CUTOUT);
