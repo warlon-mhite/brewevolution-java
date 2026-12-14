@@ -6,6 +6,7 @@ import ch.brewevolution.block.custom.AperoBoardBlock;
 import ch.brewevolution.block.custom.BeerBarrelBlock;
 import ch.brewevolution.block.custom.BeerSignBlock;
 import ch.brewevolution.block.custom.BottleBlock;
+import ch.brewevolution.block.custom.FilledMugBlock;
 import ch.brewevolution.block.custom.HopsCropBlock;
 import ch.brewevolution.block.custom.MeadHornBlock;
 import ch.brewevolution.block.custom.PressBlock;
@@ -47,9 +48,10 @@ public class ModBlocks {
 	public static final Block GLASS = registerVessel("glass");
 
 	// --- filled vessels: drinking one returns the empty and applies intoxication ---
-	public static final Block BEER_MUG = registerDrink("beer_mug", ModFoodComponents.BEER,
+	// Set down, a full mug keeps moving: its surface and foam are drawn by the client (FilledMugBlock).
+	public static final Block BEER_MUG = registerDrink("beer_mug", FilledMugBlock::new, ModFoodComponents.BEER,
 			ModFoodComponents.SIP, 15, MUG.asItem(), 0.35f);
-	public static final Block KVASS_MUG = registerDrink("kvass_mug", ModFoodComponents.KVASS,
+	public static final Block KVASS_MUG = registerDrink("kvass_mug", FilledMugBlock::new, ModFoodComponents.KVASS,
 			ModFoodComponents.SIP, 5, MUG.asItem(), NO_BURP);
 	public static final Block CIDER_GLASS = registerDrink("cider_glass", ModFoodComponents.CIDER,
 			ModFoodComponents.SIP, 15, GLASS.asItem(), 0.10f);
@@ -161,7 +163,12 @@ public class ModBlocks {
 	 */
 	private static Block registerDrink(String name, FoodProperties food, Consumable consumable,
 			int alcoholStrength, Item empty, float burpChance) {
-		Block block = new VesselBlock(vesselSettings(settings(name)));
+		return registerDrink(name, VesselBlock::new, food, consumable, alcoholStrength, empty, burpChance);
+	}
+
+	private static Block registerDrink(String name, Function<BlockBehaviour.Properties, Block> factory,
+			FoodProperties food, Consumable consumable, int alcoholStrength, Item empty, float burpChance) {
+		Block block = factory.apply(vesselSettings(settings(name)));
 		Item.Properties itemSettings = itemSettings(name)
 				.food(food, consumable)
 				.component(ModComponents.BURP_CHANCE, burpChance)

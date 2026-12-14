@@ -1,10 +1,13 @@
 package ch.brewevolution;
 
 import ch.brewevolution.block.ModBlocks;
+import ch.brewevolution.block.entity.ModBlockEntities;
 import ch.brewevolution.cheers.client.CheersKey;
 import ch.brewevolution.screen.MachineScreen;
 import ch.brewevolution.screen.ModScreenHandlers;
 import ch.brewevolution.platform.client.ClientServices;
+import ch.brewevolution.render.DrinkSurfaceModel;
+import ch.brewevolution.render.DrinkSurfaceRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.world.level.block.Block;
 
@@ -19,6 +22,12 @@ public final class BrewevolutionClient {
 	public static void init() {
 		ClientServices.CLIENT.menuScreen(ModScreenHandlers.MACHINE, MachineScreen::new);
 		CheersKey.register();
+
+		// Full mugs and horns set down keep moving: surface, foam and a drop, drawn over the block model.
+		ClientServices.CLIENT.blockEntityRenderer(ModBlockEntities.FILLED_MUG,
+				context -> new DrinkSurfaceRenderer<>(DrinkSurfaceModel.mug()));
+		ClientServices.CLIENT.blockEntityRenderer(ModBlockEntities.MEAD_HORN,
+				context -> new DrinkSurfaceRenderer<>(DrinkSurfaceModel.horn()));
 
 		// Glassware and the crop are see-through; without a cutout layer they render opaque.
 		ClientServices.CLIENT.blockLayer(ModBlocks.HOPS_CROP, ChunkSectionLayer.CUTOUT);
